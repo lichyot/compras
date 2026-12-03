@@ -1,0 +1,1261 @@
+[
+  {
+    "id": "CT01",
+    "operation": "GET /health",
+    "expectedStatus": 200,
+    "request": {
+      "method": "GET",
+      "url": "http://localhost:3000/health",
+      "headers": {},
+      "body": null
+    },
+    "receivedStatus": 200,
+    "contentType": "application/json; charset=utf-8",
+    "expectedSchema": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "uptimeSeconds": {
+          "type": "integer"
+        },
+        "database": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "string"
+            },
+            "users": {
+              "type": "integer"
+            },
+            "products": {
+              "type": "integer"
+            },
+            "purchases": {
+              "type": "integer"
+            }
+          }
+        },
+        "memory": {
+          "type": "object",
+          "properties": {
+            "rssMB": {
+              "type": "number"
+            },
+            "heapUsedMB": {
+              "type": "number"
+            }
+          }
+        }
+      }
+    },
+    "responseBody": {
+      "status": "UP",
+      "timestamp": "2026-12-03T00:54:10.547Z",
+      "uptimeSeconds": 39,
+      "database": {
+        "status": "UP",
+        "users": 3,
+        "products": 6,
+        "purchases": 3
+      },
+      "memory": {
+        "rssMB": 64.98,
+        "heapUsedMB": 9.74
+      }
+    },
+    "errors": [],
+    "warnings": [],
+    "passed": true
+  },
+  {
+    "id": "CT02",
+    "operation": "POST /auth/register",
+    "expectedStatus": 201,
+    "request": {
+      "method": "POST",
+      "url": "http://localhost:3000/auth/register",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "name": "Diego Costa",
+        "email": "diego.1796259250545@teste.com",
+        "password": "123456"
+      }
+    },
+    "receivedStatus": 201,
+    "contentType": "application/json; charset=utf-8",
+    "expectedSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "responseBody": {
+      "id": 4,
+      "name": "Diego Costa",
+      "email": "diego.1796259250545@teste.com",
+      "createdAt": "2026-12-03T00:54:10.563Z"
+    },
+    "errors": [],
+    "warnings": [],
+    "passed": true
+  },
+  {
+    "id": "CT03",
+    "operation": "POST /auth/register",
+    "expectedStatus": 400,
+    "request": {
+      "method": "POST",
+      "url": "http://localhost:3000/auth/register",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {}
+    },
+    "receivedStatus": 400,
+    "contentType": "application/json; charset=utf-8",
+    "expectedSchema": {
+      "type": "object",
+      "properties": {
+        "error": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "responseBody": {
+      "error": "Dados de cadastro inválidos",
+      "details": [
+        "name é obrigatório e deve ter ao menos 2 caracteres",
+        "email é obrigatório e deve ser válido",
+        "password é obrigatório e deve ter ao menos 6 caracteres"
+      ]
+    },
+    "errors": [],
+    "warnings": [],
+    "passed": true
+  },
+  {
+    "id": "CT04",
+    "operation": "POST /auth/register",
+    "expectedStatus": 409,
+    "request": {
+      "method": "POST",
+      "url": "http://localhost:3000/auth/register",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "name": "Alice Silva",
+        "email": "alice@teste.com",
+        "password": "123456"
+      }
+    },
+    "receivedStatus": 409,
+    "contentType": "application/json; charset=utf-8",
+    "expectedSchema": {
+      "type": "object",
+      "properties": {
+        "error": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "responseBody": {
+      "error": "Email já cadastrado"
+    },
+    "errors": [],
+    "warnings": [
+      "$.details: propriedade documentada no schema, mas ausente na resposta"
+    ],
+    "passed": true
+  },
+  {
+    "id": "CT05",
+    "operation": "POST /auth/login",
+    "expectedStatus": 200,
+    "request": {
+      "method": "POST",
+      "url": "http://localhost:3000/auth/login",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "email": "alice@teste.com",
+        "password": "123456"
+      }
+    },
+    "receivedStatus": 200,
+    "contentType": "application/json; charset=utf-8",
+    "expectedSchema": {
+      "type": "object",
+      "properties": {
+        "token": {
+          "type": "string"
+        },
+        "tokenType": {
+          "type": "string"
+        },
+        "expiresIn": {
+          "type": "string"
+        },
+        "user": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "integer"
+            },
+            "name": {
+              "type": "string"
+            },
+            "email": {
+              "type": "string"
+            },
+            "createdAt": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        }
+      }
+    },
+    "responseBody": {
+      "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsImVtYWlsIjoiYWxpY2VAdGVzdGUuY29tIiwibmFtZSI6IkFsaWNlIFNpbHZhIiwiaWF0IjoxNzk2MjU5MjUwLCJleHAiOjE3OTYyNjI4NTB9.aQtv4abzM57xKgNODxF61eTa2bV02aSOb21QvPQQEdU",
+      "tokenType": "Bearer",
+      "expiresIn": "1h",
+      "user": {
+        "id": 1,
+        "name": "Alice Silva",
+        "email": "alice@teste.com",
+        "createdAt": "2026-12-03T00:53:31.486Z"
+      }
+    },
+    "errors": [],
+    "warnings": [],
+    "passed": true
+  },
+  {
+    "id": "CT06",
+    "operation": "POST /auth/login",
+    "expectedStatus": 400,
+    "request": {
+      "method": "POST",
+      "url": "http://localhost:3000/auth/login",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {}
+    },
+    "receivedStatus": 400,
+    "contentType": "application/json; charset=utf-8",
+    "expectedSchema": {
+      "type": "object",
+      "properties": {
+        "error": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "responseBody": {
+      "error": "email e password são obrigatórios"
+    },
+    "errors": [],
+    "warnings": [
+      "$.details: propriedade documentada no schema, mas ausente na resposta"
+    ],
+    "passed": true
+  },
+  {
+    "id": "CT07",
+    "operation": "POST /auth/login",
+    "expectedStatus": 401,
+    "request": {
+      "method": "POST",
+      "url": "http://localhost:3000/auth/login",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "email": "alice@teste.com",
+        "password": "senhaerrada"
+      }
+    },
+    "receivedStatus": 401,
+    "contentType": "application/json; charset=utf-8",
+    "expectedSchema": {
+      "type": "object",
+      "properties": {
+        "error": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "responseBody": {
+      "error": "Credenciais inválidas"
+    },
+    "errors": [],
+    "warnings": [
+      "$.details: propriedade documentada no schema, mas ausente na resposta"
+    ],
+    "passed": true
+  },
+  {
+    "id": "CT08",
+    "operation": "GET /products",
+    "expectedStatus": 200,
+    "request": {
+      "method": "GET",
+      "url": "http://localhost:3000/products",
+      "headers": {},
+      "body": null
+    },
+    "receivedStatus": 200,
+    "contentType": "application/json; charset=utf-8",
+    "expectedSchema": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "price": {
+            "type": "number"
+          },
+          "stock": {
+            "type": "integer"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    },
+    "responseBody": [
+      {
+        "id": 1,
+        "name": "Arroz 5kg",
+        "description": "Arroz branco tipo 1",
+        "price": 27.9,
+        "stock": 49,
+        "createdAt": "2026-12-03T00:53:31.512Z"
+      },
+      {
+        "id": 2,
+        "name": "Feijão 1kg",
+        "description": "Feijão carioca",
+        "price": 8.49,
+        "stock": 78,
+        "createdAt": "2026-12-03T00:53:31.512Z"
+      },
+      {
+        "id": 3,
+        "name": "Café 500g",
+        "description": "Café torrado e moído",
+        "price": 18.9,
+        "stock": 39,
+        "createdAt": "2026-12-03T00:53:31.512Z"
+      },
+      {
+        "id": 4,
+        "name": "Leite 1L",
+        "description": "Leite integral UHT",
+        "price": 5.29,
+        "stock": 114,
+        "createdAt": "2026-12-03T00:53:31.512Z"
+      },
+      {
+        "id": 5,
+        "name": "Açúcar 1kg",
+        "description": "Açúcar refinado",
+        "price": 4.99,
+        "stock": 58,
+        "createdAt": "2026-12-03T00:53:31.512Z"
+      },
+      {
+        "id": 6,
+        "name": "Óleo de Soja 900ml",
+        "description": "Óleo de soja refinado",
+        "price": 7.99,
+        "stock": 0,
+        "createdAt": "2026-12-03T00:53:31.512Z"
+      }
+    ],
+    "errors": [],
+    "warnings": [],
+    "passed": true
+  },
+  {
+    "id": "CT09",
+    "operation": "POST /products",
+    "expectedStatus": 201,
+    "request": {
+      "method": "POST",
+      "url": "http://localhost:3000/products",
+      "headers": {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer <token da Alice>"
+      },
+      "body": {
+        "name": "Macarrão 500g",
+        "description": "Macarrão espaguete",
+        "price": 4.5,
+        "stock": 100
+      }
+    },
+    "receivedStatus": 201,
+    "contentType": "application/json; charset=utf-8",
+    "expectedSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "price": {
+          "type": "number"
+        },
+        "stock": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "responseBody": {
+      "id": 7,
+      "name": "Macarrão 500g",
+      "description": "Macarrão espaguete",
+      "price": 4.5,
+      "stock": 100,
+      "createdAt": "2026-12-03T00:54:10.596Z"
+    },
+    "errors": [],
+    "warnings": [],
+    "passed": true
+  },
+  {
+    "id": "CT10",
+    "operation": "POST /products",
+    "expectedStatus": 400,
+    "request": {
+      "method": "POST",
+      "url": "http://localhost:3000/products",
+      "headers": {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer <token da Alice>"
+      },
+      "body": {}
+    },
+    "receivedStatus": 400,
+    "contentType": "application/json; charset=utf-8",
+    "expectedSchema": {
+      "type": "object",
+      "properties": {
+        "error": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "responseBody": {
+      "error": "Dados do produto inválidos",
+      "details": [
+        "name é obrigatório",
+        "price deve ser um número maior que zero",
+        "stock deve ser um inteiro maior ou igual a zero"
+      ]
+    },
+    "errors": [],
+    "warnings": [],
+    "passed": true
+  },
+  {
+    "id": "CT11",
+    "operation": "POST /products",
+    "expectedStatus": 401,
+    "request": {
+      "method": "POST",
+      "url": "http://localhost:3000/products",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "name": "Macarrão 500g",
+        "description": "Macarrão espaguete",
+        "price": 4.5,
+        "stock": 100
+      }
+    },
+    "receivedStatus": 401,
+    "contentType": "application/json; charset=utf-8",
+    "expectedSchema": {
+      "type": "object",
+      "properties": {
+        "error": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "responseBody": {
+      "error": "Token de autenticação não informado"
+    },
+    "errors": [],
+    "warnings": [
+      "$.details: propriedade documentada no schema, mas ausente na resposta"
+    ],
+    "passed": true
+  },
+  {
+    "id": "CT12",
+    "operation": "GET /products/{id}",
+    "expectedStatus": 200,
+    "request": {
+      "method": "GET",
+      "url": "http://localhost:3000/products/1",
+      "headers": {},
+      "body": null
+    },
+    "receivedStatus": 200,
+    "contentType": "application/json; charset=utf-8",
+    "expectedSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "price": {
+          "type": "number"
+        },
+        "stock": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "responseBody": {
+      "id": 1,
+      "name": "Arroz 5kg",
+      "description": "Arroz branco tipo 1",
+      "price": 27.9,
+      "stock": 49,
+      "createdAt": "2026-12-03T00:53:31.512Z"
+    },
+    "errors": [],
+    "warnings": [],
+    "passed": true
+  },
+  {
+    "id": "CT13",
+    "operation": "GET /products/{id}",
+    "expectedStatus": 400,
+    "request": {
+      "method": "GET",
+      "url": "http://localhost:3000/products/abc",
+      "headers": {},
+      "body": null
+    },
+    "receivedStatus": 400,
+    "contentType": "application/json; charset=utf-8",
+    "expectedSchema": {
+      "type": "object",
+      "properties": {
+        "error": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "responseBody": {
+      "error": "id deve ser um inteiro positivo"
+    },
+    "errors": [],
+    "warnings": [
+      "$.details: propriedade documentada no schema, mas ausente na resposta"
+    ],
+    "passed": true
+  },
+  {
+    "id": "CT14",
+    "operation": "GET /products/{id}",
+    "expectedStatus": 404,
+    "request": {
+      "method": "GET",
+      "url": "http://localhost:3000/products/9999",
+      "headers": {},
+      "body": null
+    },
+    "receivedStatus": 404,
+    "contentType": "application/json; charset=utf-8",
+    "expectedSchema": {
+      "type": "object",
+      "properties": {
+        "error": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "responseBody": {
+      "error": "Produto não encontrado"
+    },
+    "errors": [],
+    "warnings": [
+      "$.details: propriedade documentada no schema, mas ausente na resposta"
+    ],
+    "passed": true
+  },
+  {
+    "id": "CT15",
+    "operation": "POST /purchases",
+    "expectedStatus": 201,
+    "request": {
+      "method": "POST",
+      "url": "http://localhost:3000/purchases",
+      "headers": {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer <token da Alice>"
+      },
+      "body": {
+        "items": [
+          {
+            "productId": 1,
+            "quantity": 1
+          }
+        ]
+      }
+    },
+    "receivedStatus": 201,
+    "contentType": "application/json; charset=utf-8",
+    "expectedSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "userId": {
+          "type": "integer"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "productId": {
+                "type": "integer"
+              },
+              "productName": {
+                "type": "string"
+              },
+              "unitPrice": {
+                "type": "number"
+              },
+              "quantity": {
+                "type": "integer"
+              },
+              "subtotal": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        "total": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "responseBody": {
+      "id": 4,
+      "userId": 1,
+      "items": [
+        {
+          "productId": 1,
+          "productName": "Arroz 5kg",
+          "unitPrice": 27.9,
+          "quantity": 1,
+          "subtotal": 27.9
+        }
+      ],
+      "total": 27.9,
+      "status": "CONCLUIDA",
+      "createdAt": "2026-12-03T00:54:10.600Z"
+    },
+    "errors": [],
+    "warnings": [],
+    "passed": true
+  },
+  {
+    "id": "CT16",
+    "operation": "POST /purchases",
+    "expectedStatus": 400,
+    "request": {
+      "method": "POST",
+      "url": "http://localhost:3000/purchases",
+      "headers": {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer <token da Alice>"
+      },
+      "body": {
+        "items": []
+      }
+    },
+    "receivedStatus": 400,
+    "contentType": "application/json; charset=utf-8",
+    "expectedSchema": {
+      "type": "object",
+      "properties": {
+        "error": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "responseBody": {
+      "error": "items deve ser uma lista com ao menos um produto"
+    },
+    "errors": [],
+    "warnings": [
+      "$.details: propriedade documentada no schema, mas ausente na resposta"
+    ],
+    "passed": true
+  },
+  {
+    "id": "CT17",
+    "operation": "POST /purchases",
+    "expectedStatus": 401,
+    "request": {
+      "method": "POST",
+      "url": "http://localhost:3000/purchases",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "items": [
+          {
+            "productId": 1,
+            "quantity": 1
+          }
+        ]
+      }
+    },
+    "receivedStatus": 401,
+    "contentType": "application/json; charset=utf-8",
+    "expectedSchema": {
+      "type": "object",
+      "properties": {
+        "error": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "responseBody": {
+      "error": "Token de autenticação não informado"
+    },
+    "errors": [],
+    "warnings": [
+      "$.details: propriedade documentada no schema, mas ausente na resposta"
+    ],
+    "passed": true
+  },
+  {
+    "id": "CT18",
+    "operation": "POST /purchases",
+    "expectedStatus": 422,
+    "request": {
+      "method": "POST",
+      "url": "http://localhost:3000/purchases",
+      "headers": {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer <token da Alice>"
+      },
+      "body": {
+        "items": [
+          {
+            "productId": 6,
+            "quantity": 1
+          }
+        ]
+      }
+    },
+    "receivedStatus": 422,
+    "contentType": "application/json; charset=utf-8",
+    "expectedSchema": {
+      "type": "object",
+      "properties": {
+        "error": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "responseBody": {
+      "error": "Não foi possível realizar a compra",
+      "details": [
+        "Estoque insuficiente para \"Óleo de Soja 900ml\" (disponível: 0, solicitado: 1)"
+      ]
+    },
+    "errors": [],
+    "warnings": [],
+    "passed": true
+  },
+  {
+    "id": "CT19",
+    "operation": "GET /purchases",
+    "expectedStatus": 200,
+    "request": {
+      "method": "GET",
+      "url": "http://localhost:3000/purchases",
+      "headers": {
+        "Authorization": "Bearer <token da Alice>"
+      },
+      "body": null
+    },
+    "receivedStatus": 200,
+    "contentType": "application/json; charset=utf-8",
+    "expectedSchema": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "userId": {
+            "type": "integer"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "productId": {
+                  "type": "integer"
+                },
+                "productName": {
+                  "type": "string"
+                },
+                "unitPrice": {
+                  "type": "number"
+                },
+                "quantity": {
+                  "type": "integer"
+                },
+                "subtotal": {
+                  "type": "number"
+                }
+              }
+            }
+          },
+          "total": {
+            "type": "number"
+          },
+          "status": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    },
+    "responseBody": [
+      {
+        "id": 1,
+        "userId": 1,
+        "items": [
+          {
+            "productId": 1,
+            "productName": "Arroz 5kg",
+            "unitPrice": 27.9,
+            "quantity": 1,
+            "subtotal": 27.9
+          },
+          {
+            "productId": 2,
+            "productName": "Feijão 1kg",
+            "unitPrice": 8.49,
+            "quantity": 2,
+            "subtotal": 16.98
+          }
+        ],
+        "total": 44.88,
+        "status": "CONCLUIDA",
+        "createdAt": "2026-12-03T00:53:31.512Z"
+      },
+      {
+        "id": 2,
+        "userId": 1,
+        "items": [
+          {
+            "productId": 3,
+            "productName": "Café 500g",
+            "unitPrice": 18.9,
+            "quantity": 1,
+            "subtotal": 18.9
+          }
+        ],
+        "total": 18.9,
+        "status": "CONCLUIDA",
+        "createdAt": "2026-12-03T00:53:31.512Z"
+      },
+      {
+        "id": 4,
+        "userId": 1,
+        "items": [
+          {
+            "productId": 1,
+            "productName": "Arroz 5kg",
+            "unitPrice": 27.9,
+            "quantity": 1,
+            "subtotal": 27.9
+          }
+        ],
+        "total": 27.9,
+        "status": "CONCLUIDA",
+        "createdAt": "2026-12-03T00:54:10.600Z"
+      }
+    ],
+    "errors": [],
+    "warnings": [],
+    "passed": true
+  },
+  {
+    "id": "CT20",
+    "operation": "GET /purchases",
+    "expectedStatus": 401,
+    "request": {
+      "method": "GET",
+      "url": "http://localhost:3000/purchases",
+      "headers": {},
+      "body": null
+    },
+    "receivedStatus": 401,
+    "contentType": "application/json; charset=utf-8",
+    "expectedSchema": {
+      "type": "object",
+      "properties": {
+        "error": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "responseBody": {
+      "error": "Token de autenticação não informado"
+    },
+    "errors": [],
+    "warnings": [
+      "$.details: propriedade documentada no schema, mas ausente na resposta"
+    ],
+    "passed": true
+  },
+  {
+    "id": "CT21",
+    "operation": "GET /purchases/{id}",
+    "expectedStatus": 200,
+    "request": {
+      "method": "GET",
+      "url": "http://localhost:3000/purchases/1",
+      "headers": {
+        "Authorization": "Bearer <token da Alice>"
+      },
+      "body": null
+    },
+    "receivedStatus": 200,
+    "contentType": "application/json; charset=utf-8",
+    "expectedSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "userId": {
+          "type": "integer"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "productId": {
+                "type": "integer"
+              },
+              "productName": {
+                "type": "string"
+              },
+              "unitPrice": {
+                "type": "number"
+              },
+              "quantity": {
+                "type": "integer"
+              },
+              "subtotal": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        "total": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "responseBody": {
+      "id": 1,
+      "userId": 1,
+      "items": [
+        {
+          "productId": 1,
+          "productName": "Arroz 5kg",
+          "unitPrice": 27.9,
+          "quantity": 1,
+          "subtotal": 27.9
+        },
+        {
+          "productId": 2,
+          "productName": "Feijão 1kg",
+          "unitPrice": 8.49,
+          "quantity": 2,
+          "subtotal": 16.98
+        }
+      ],
+      "total": 44.88,
+      "status": "CONCLUIDA",
+      "createdAt": "2026-12-03T00:53:31.512Z"
+    },
+    "errors": [],
+    "warnings": [],
+    "passed": true
+  },
+  {
+    "id": "CT22",
+    "operation": "GET /purchases/{id}",
+    "expectedStatus": 400,
+    "request": {
+      "method": "GET",
+      "url": "http://localhost:3000/purchases/abc",
+      "headers": {
+        "Authorization": "Bearer <token da Alice>"
+      },
+      "body": null
+    },
+    "receivedStatus": 400,
+    "contentType": "application/json; charset=utf-8",
+    "expectedSchema": {
+      "type": "object",
+      "properties": {
+        "error": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "responseBody": {
+      "error": "id deve ser um inteiro positivo"
+    },
+    "errors": [],
+    "warnings": [
+      "$.details: propriedade documentada no schema, mas ausente na resposta"
+    ],
+    "passed": true
+  },
+  {
+    "id": "CT23",
+    "operation": "GET /purchases/{id}",
+    "expectedStatus": 401,
+    "request": {
+      "method": "GET",
+      "url": "http://localhost:3000/purchases/1",
+      "headers": {},
+      "body": null
+    },
+    "receivedStatus": 401,
+    "contentType": "application/json; charset=utf-8",
+    "expectedSchema": {
+      "type": "object",
+      "properties": {
+        "error": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "responseBody": {
+      "error": "Token de autenticação não informado"
+    },
+    "errors": [],
+    "warnings": [
+      "$.details: propriedade documentada no schema, mas ausente na resposta"
+    ],
+    "passed": true
+  },
+  {
+    "id": "CT24",
+    "operation": "GET /purchases/{id}",
+    "expectedStatus": 404,
+    "request": {
+      "method": "GET",
+      "url": "http://localhost:3000/purchases/9999",
+      "headers": {
+        "Authorization": "Bearer <token da Alice>"
+      },
+      "body": null
+    },
+    "receivedStatus": 404,
+    "contentType": "application/json; charset=utf-8",
+    "expectedSchema": {
+      "type": "object",
+      "properties": {
+        "error": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "responseBody": {
+      "error": "Compra não encontrada"
+    },
+    "errors": [],
+    "warnings": [
+      "$.details: propriedade documentada no schema, mas ausente na resposta"
+    ],
+    "passed": true
+  }
+]

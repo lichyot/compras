@@ -1,0 +1,1380 @@
+<title>Conformidade JSON Schema · API de Compras</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600;700&display=swap">
+<style>
+/* Layout: relatório técnico de coluna única; matriz operação × status no topo, depois um bloco por caso de teste */
+:root{
+  --bg:#f5f7f8; --surface:#ffffff; --ink:#17202a; --muted:#5b6876; --line:#dce2e7;
+  --accent:#0b6e8a; --code-bg:#eef2f4;
+  --pass:#1d7a4b; --pass-bg:#e3f3ea; --fail:#b42318; --fail-bg:#fdebe9; --warn:#8a5a00; --warn-bg:#fdf3dc;
+  --k:#0b6e8a; --s:#1d7a4b; --n:#9a4b00;
+  --get:#0b6e8a; --post:#6b46c1;
+  --f-display:"IBM Plex Sans Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1418; --surface:#161d23; --ink:#e3e9ee; --muted:#93a1ae; --line:#26313a;
+  --accent:#4fb8d6; --code-bg:#1b242b;
+  --pass:#5fd394; --pass-bg:#15301f; --fail:#ff8a7a; --fail-bg:#3a1714; --warn:#f1c36a; --warn-bg:#33270c;
+  --k:#6cc6e0; --s:#86d9a8; --n:#f0a868; --get:#4fb8d6; --post:#a98ef0; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1418; --surface:#161d23; --ink:#e3e9ee; --muted:#93a1ae; --line:#26313a;
+  --accent:#4fb8d6; --code-bg:#1b242b;
+  --pass:#5fd394; --pass-bg:#15301f; --fail:#ff8a7a; --fail-bg:#3a1714; --warn:#f1c36a; --warn-bg:#33270c;
+  --k:#6cc6e0; --s:#86d9a8; --n:#f0a868; --get:#4fb8d6; --post:#a98ef0; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 var(--f-body)}
+.wrap{max-width:1080px;margin:0 auto;padding-block:40px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:40px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:clamp(28px,4.4vw,40px);font-weight:700;letter-spacing:-.01em}
+h2{font-size:22px;font-weight:700;margin-bottom:14px}
+code,pre{font-family:var(--f-mono)}
+code{font-size:.92em}
+a{color:var(--accent)}
+.eyebrow{font:500 12px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:12px}
+.lede{max-width:68ch;color:var(--muted);margin:12px 0 0}
+.facts{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:20px;font-size:13px;color:var(--muted)}
+.facts b{color:var(--ink);font-weight:500}
+.score{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.score div{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:12px 18px;min-width:130px}
+.score .v{font:700 30px/1 var(--f-display);font-variant-numeric:tabular-nums}
+.score .l{font-size:12px;color:var(--muted);margin-top:6px}
+.score .good .v{color:var(--pass)} .score .bad .v{color:var(--ink)} .score .wv .v{color:var(--warn)}
+.tbl-wrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;min-width:520px}
+td,th{padding:10px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+tr:last-child td{border-bottom:0}
+th{font:500 11px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.m{display:inline-block;font:500 11px/1 var(--f-mono);letter-spacing:.04em;padding:4px 6px;border-radius:3px;border:1px solid currentColor;min-width:44px;text-align:center}
+.m-get{color:var(--get)} .m-post{color:var(--post)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 8px;border-radius:999px;font:500 13px/1.4 var(--f-mono);text-decoration:none;font-variant-numeric:tabular-nums}
+.chip.pass{background:var(--pass-bg);color:var(--pass)} .chip.fail{background:var(--fail-bg);color:var(--fail)}
+.chip:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.findings{display:grid;gap:12px;margin:0;padding:0;list-style:none;counter-reset:f}
+.findings li{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:14px 18px;max-width:none}
+.findings li strong{display:block;font-family:var(--f-display);font-size:17px;margin-bottom:4px}
+.findings p{margin:0;color:var(--muted)} .findings p code{color:var(--ink)}
+.findings .sev{font:500 11px/1 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;padding:3px 6px;border-radius:3px;margin-right:8px;vertical-align:2px}
+.sev.spec{background:var(--warn-bg);color:var(--warn)} .sev.info{background:var(--code-bg);color:var(--muted)}
+.callout{background:var(--pass-bg);color:var(--ink);border-radius:6px;padding:14px 18px;margin-bottom:14px}
+.callout b{color:var(--pass)}
+.criteria{margin:0;padding-left:20px;color:var(--muted);max-width:75ch} .criteria li{margin:2px 0}
+.tests{display:grid;gap:20px}
+.test{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:18px 20px;display:grid;gap:12px;scroll-margin-top:16px;min-width:0}
+.test-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.test-head h3{font-size:18px;font-weight:600;flex:1 1 auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0}
+.test-head h3 code{font-family:var(--f-mono);font-weight:500;font-size:15px}
+.tid{font:500 12px/1 var(--f-mono);color:var(--muted)}
+.arrow{color:var(--muted);font-weight:400}
+.st{font:600 14px/1 var(--f-mono);padding:4px 7px;border-radius:3px;background:var(--code-bg)}
+.verdict{font:600 12px/1 var(--f-mono);letter-spacing:.04em;text-transform:uppercase;padding:6px 10px;border-radius:999px}
+.verdict.pass{background:var(--pass-bg);color:var(--pass)} .verdict.fail{background:var(--fail-bg);color:var(--fail)}
+.meta{font-size:13px;color:var(--muted)}
+.blk{min-width:0} .blk h4{margin:0 0 6px;font:500 12px/1.3 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.blk h4 small{text-transform:none;letter-spacing:0;font-weight:400;opacity:.85}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:12px}
+pre.code{margin:0;background:var(--code-bg);border-radius:4px;padding:12px 14px;font-size:12.5px;line-height:1.55;overflow:auto;max-height:420px;white-space:pre}
+pre.req{white-space:pre-wrap;word-break:break-word;max-height:none}
+.k{color:var(--k)} .s{color:var(--s)} .n{color:var(--n)}
+.none{margin:0;color:var(--pass);font-weight:500}
+.issues{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:14px}
+.issues li{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.issues .tag{font:600 11px/1 var(--f-mono);text-transform:uppercase;letter-spacing:.05em;padding:4px 6px;border-radius:3px;flex:none}
+.issues .err .tag{background:var(--fail-bg);color:var(--fail)} .issues .warn .tag{background:var(--warn-bg);color:var(--warn)}
+.issues li{color:var(--muted);word-break:break-word}
+footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:16px}
+</style>
+<div class="wrap">
+<header>
+  <div class="eyebrow">Relatório de teste · Contrato OpenAPI 3.0.3</div>
+  <h1>Conformidade de JSON Schema da API de Compras</h1>
+  <p class="lede">Cada operação (verbo + endpoint) foi chamada uma vez para cada status code documentado no Swagger. O corpo de cada resposta foi validado contra o schema declarado para aquele status.</p>
+  <div class="facts"><span>Executado em <b>02/12/2026</b></span><span>Base URL <b>http://localhost:3000</b></span><span>Fonte <b>src/docs/swagger.json</b></span><span>Usuário de teste <b>alice@teste.com</b></span></div>
+  <div class="score">
+    <div class="good"><div class="v">24/24</div><div class="l">verificações conformes</div></div>
+    <div class="bad"><div class="v">0</div><div class="l">não conformidades</div></div>
+    <div><div class="v">9</div><div class="l">operações cobertas</div></div>
+    <div class="wv"><div class="v">12</div><div class="l">respostas com aviso</div></div>
+  </div>
+</header>
+
+<section>
+  <h2>Matriz operação × status code</h2>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Operação</th><th>Status documentados (clique para ver o teste)</th></tr></thead>
+    <tbody>
+<tr><td><span class="m m-get">GET</span> <code>/health</code></td>
+<td><div class="chips"><a class="chip pass" href="#ct01" title="CT01: conforme"><span class="code">200</span><span class="mark">✓</span></a></div></td></tr>
+<tr><td><span class="m m-post">POST</span> <code>/auth/register</code></td>
+<td><div class="chips"><a class="chip pass" href="#ct02" title="CT02: conforme"><span class="code">201</span><span class="mark">✓</span></a><a class="chip pass" href="#ct03" title="CT03: conforme"><span class="code">400</span><span class="mark">✓</span></a><a class="chip pass" href="#ct04" title="CT04: conforme"><span class="code">409</span><span class="mark">✓</span></a></div></td></tr>
+<tr><td><span class="m m-post">POST</span> <code>/auth/login</code></td>
+<td><div class="chips"><a class="chip pass" href="#ct05" title="CT05: conforme"><span class="code">200</span><span class="mark">✓</span></a><a class="chip pass" href="#ct06" title="CT06: conforme"><span class="code">400</span><span class="mark">✓</span></a><a class="chip pass" href="#ct07" title="CT07: conforme"><span class="code">401</span><span class="mark">✓</span></a></div></td></tr>
+<tr><td><span class="m m-get">GET</span> <code>/products</code></td>
+<td><div class="chips"><a class="chip pass" href="#ct08" title="CT08: conforme"><span class="code">200</span><span class="mark">✓</span></a></div></td></tr>
+<tr><td><span class="m m-post">POST</span> <code>/products</code></td>
+<td><div class="chips"><a class="chip pass" href="#ct09" title="CT09: conforme"><span class="code">201</span><span class="mark">✓</span></a><a class="chip pass" href="#ct10" title="CT10: conforme"><span class="code">400</span><span class="mark">✓</span></a><a class="chip pass" href="#ct11" title="CT11: conforme"><span class="code">401</span><span class="mark">✓</span></a></div></td></tr>
+<tr><td><span class="m m-get">GET</span> <code>/products/{id}</code></td>
+<td><div class="chips"><a class="chip pass" href="#ct12" title="CT12: conforme"><span class="code">200</span><span class="mark">✓</span></a><a class="chip pass" href="#ct13" title="CT13: conforme"><span class="code">400</span><span class="mark">✓</span></a><a class="chip pass" href="#ct14" title="CT14: conforme"><span class="code">404</span><span class="mark">✓</span></a></div></td></tr>
+<tr><td><span class="m m-post">POST</span> <code>/purchases</code></td>
+<td><div class="chips"><a class="chip pass" href="#ct15" title="CT15: conforme"><span class="code">201</span><span class="mark">✓</span></a><a class="chip pass" href="#ct16" title="CT16: conforme"><span class="code">400</span><span class="mark">✓</span></a><a class="chip pass" href="#ct17" title="CT17: conforme"><span class="code">401</span><span class="mark">✓</span></a><a class="chip pass" href="#ct18" title="CT18: conforme"><span class="code">422</span><span class="mark">✓</span></a></div></td></tr>
+<tr><td><span class="m m-get">GET</span> <code>/purchases</code></td>
+<td><div class="chips"><a class="chip pass" href="#ct19" title="CT19: conforme"><span class="code">200</span><span class="mark">✓</span></a><a class="chip pass" href="#ct20" title="CT20: conforme"><span class="code">401</span><span class="mark">✓</span></a></div></td></tr>
+<tr><td><span class="m m-get">GET</span> <code>/purchases/{id}</code></td>
+<td><div class="chips"><a class="chip pass" href="#ct21" title="CT21: conforme"><span class="code">200</span><span class="mark">✓</span></a><a class="chip pass" href="#ct22" title="CT22: conforme"><span class="code">400</span><span class="mark">✓</span></a><a class="chip pass" href="#ct23" title="CT23: conforme"><span class="code">401</span><span class="mark">✓</span></a><a class="chip pass" href="#ct24" title="CT24: conforme"><span class="code">404</span><span class="mark">✓</span></a></div></td></tr></tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>Possíveis erros identificados</h2>
+  <div class="callout"><b>Nenhuma não conformidade</b> entre as respostas da API e os JSON Schemas do Swagger. Os pontos abaixo são fragilidades do próprio contrato.</div>
+  <ul class="findings">
+    <li><strong><span class="sev spec">Contrato</span>Nenhum schema de resposta declara <code>required</code></strong><p>User, LoginResponse, Product, Purchase, PurchaseItem, Health e Error não listam campos obrigatórios. Pelas regras do JSON Schema, um objeto vazio <code>{}</code> passaria em todos eles, então o contrato não garante campos como <code>id</code>, <code>token</code> ou <code>total</code>. Sugestão: <code>Error.required: ["error"]</code>, <code>Product.required: ["id","name","price","stock","createdAt"]</code> e equivalentes.</p></li>
+    <li><strong><span class="sev spec">Contrato</span>Campos extras não são barrados</strong><p>Nenhum schema usa <code>additionalProperties: false</code>. Um campo indevido na resposta, como <code>password</code> em User, não seria detectado pelo contrato. Nesta execução nenhuma resposta trouxe campo não documentado.</p></li>
+    <li><strong><span class="sev info">Documentação</span><code>Error.details</code> aparece só em 3 de 15 erros</strong><p>O campo é opcional, então a ausência é conforme. Ele vem nos erros de validação de corpo (CT03, CT10) e no 422 (CT18), e falta em CT04, CT06, CT07, CT11, CT13, CT14, CT16, CT17, CT20, CT22, CT23 e CT24. O Swagger não diz quando ele é retornado.</p></li>
+    <li><strong><span class="sev info">Documentação</span>Um único schema <code>Error</code> para 400, 401, 404, 409 e 422</strong><p>Está conforme, mas pelo contrato não dá para distinguir o formato de cada tipo de erro.</p></li>
+  </ul>
+</section>
+
+<section>
+  <h2>Critérios de validação</h2>
+  <ol class="criteria">
+    <li>Status code recebido igual ao status cujo schema está sendo verificado.</li>
+    <li><code>Content-Type</code> igual a <code>application/json</code> e corpo em JSON válido.</li>
+    <li><code>type</code> de cada nó (object, array, string, number, integer), percorrendo <code>properties</code> e <code>items</code> recursivamente.</li>
+    <li><code>format</code> date-time e email, quando declarados.</li>
+    <li><code>required</code> e <code>additionalProperties</code>, quando declarados (nenhum schema de resposta os declara).</li>
+    <li>Avisos, que não reprovam o teste: propriedade documentada ausente na resposta, ou propriedade recebida sem documentação.</li>
+  </ol>
+</section>
+
+<section>
+  <h2>Detalhamento dos 24 testes</h2>
+  <div class="tests">
+<article class="test" id="ct01">
+  <header class="test-head">
+    <span class="tid">CT01</span>
+    <h3><span class="m m-get">GET</span> <code>/health</code> <span class="arrow">→</span> <span class="st st-ok">200</span></h3>
+    <span class="verdict pass">Conforme</span>
+  </header>
+  <div class="meta">Status recebido <strong>200</strong> · Content-Type <code>application/json; charset=utf-8</code></div>
+  <section class="blk"><h4>1. Requisição enviada</h4><pre class="code req">GET http://localhost:3000/health</pre></section>
+  <div class="pair">
+    <section class="blk"><h4>2. JSON Schema esperado <small>status 200, $ref resolvidos</small></h4><pre class="code json">{
+  <span class="k">&quot;type&quot;</span>: <span class="s">&quot;object&quot;</span>,
+  <span class="k">&quot;properties&quot;</span>: {
+    <span class="k">&quot;status&quot;</span>: {
+      <span class="k">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+    },
+    <span class="k">&quot;timestamp&quot;</span>: {
+      <span class="k">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+      <span class="k">&quot;format&quot;</span>: <span class="s">&quot;date-time&quot;</span>
+    },
+    <span class="k">&quot;uptimeSeconds&quot;</span>: {
+      <span class="k">&quot;type&quot;</span>: <span class="s">&quot;integer&quot;</span>
+    },
+    <span class="k">&quot;database&quot;</span>: {
+      <span class="k">&quot;type&quot;</span>: <span class="s">&quot;object&quot;</span>,
+      <span class="k">&quot;properties&quot;</span>: {
+        <span class="k">&quot;status&quot;</span>: {
+          <span class="k">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+        },
+        <span class="k">&quot;users&quot;</span>: {
+          <span class="k">&quot;type&quot;</span>: <span class="s">&quot;integer&quot;</span>
+        },
+        <span class="k">&quot;products&quot;</span>: {
+          <span class="k">&quot;type&quot;</span>: <span class="s">&quot;integer&quot;</span>
+        },
+        <span class="k">&quot;purchases&quot;</span>: {
+          <span class="k">&quot;type&quot;</span>: <span class="s">&quot;integer&quot;</span>
+        }
+      }
+    },
+    <span class="k">&quot;memory&quot;</span>: {
+      <span class="k">&quot;type&quot;</span>: <span class="s">&quot;object&quot;</span>,
+      <span class="k">&quot;properties&quot;</span>: {
+        <span class="k">&quot;rssMB&quot;</span>: {
+          <span class="k">&quot;type&quot;</span>: <span class="s">&quot;number&quot;</span>
+        },
+        <span class="k">&quot;heapUsedMB&quot;</span>: {
+          <span class="k">&quot;type&quot;</span>: <span class="s">&quot;number&quot;</span>
+        }
+      }
+    }
+  }
+}</pre></section>
+    <section class="blk"><h4>3. JSON recebido</h4><pre class="code json">{
+  <span class="k">&quot;status&quot;</span>: <span class="s">&quot;UP&quot;</span>,
+  <span class="k">&quot;timestamp&quot;</span>: <span class="s">&quot;2026-12-03T00:54:10.547Z&quot;</span>,
+  <span class="k">&quot;uptimeSeconds&quot;</span>: <span class="n">39</span>,
+  <span class="k">&quot;database&quot;</span>: {
+    <span class="k">&quot;status&quot;</span>: <span class="s">&quot;UP&quot;</span>,
+    <span class="k">&quot;users&quot;</span>: <span class="n">3</span>,
+    <span class="k">&quot;products&quot;</span>: <span class="n">6</span>,
+    <span class="k">&quot;purchases&quot;</span>: <span class="n">3</span>
+  },
+  <span class="k">&quot;memory&quot;</span>: {
+    <span class="k">&quot;rssMB&quot;</span>: <span class="n">64.98</span>,
+    <span class="k">&quot;heapUsedMB&quot;</span>: <span class="n">9.74</span>
+  }
+}</pre></section>
+  </div>
+  <section class="blk"><h4>4. Possíveis erros identificados</h4>
+    <p class="none">Nenhum erro de conformidade.</p>
+    
+  </section>
+</article>
+<article class="test" id="ct02">
+  <header class="test-head">
+    <span class="tid">CT02</span>
+    <h3><span class="m m-post">POST</span> <code>/auth/register</code> <span class="arrow">→</span> <span class="st st-ok">201</span></h3>
+    <span class="verdict pass">Conforme</span>
+  </header>
+  <div class="meta">Status recebido <strong>201</strong> · Content-Type <code>application/json; charset=utf-8</code></div>
+  <section class="blk"><h4>1. Requisição enviada</h4><pre class="code req">POST http://localhost:3000/auth/register
+Content-Type: application/json
+
+{
+  &quot;name&quot;: &quot;Diego Costa&quot;,
+  &quot;email&quot;: &quot;diego.1796259250545@teste.com&quot;,
+  &quot;password&quot;: &quot;123456&quot;
+}</pre></section>
+  <div class="pair">
+    <section class="blk"><h4>2. JSON Schema esperado <small>status 201, $ref resolvidos</small></h4><pre class="code json">{
+  <span class="k">&quot;type&quot;</span>: <span class="s">&quot;object&quot;</span>,
+  <span class="k">&quot;properties&quot;</span>: {
+    <span class="k">&quot;id&quot;</span>: {
+      <span class="k">&quot;type&quot;</span>: <span class="s">&quot;integer&quot;</span>
+    },
+    <span class="k">&quot;name&quot;</span>: {
+      <span class="k">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+    },
+    <span class="k">&quot;email&quot;</span>: {
+      <span class="k">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+    },
+    <span class="k">&quot;createdAt&quot;</span>: {
+      <span class="k">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+      <span class="k">&quot;format&quot;</span>: <span class="s">&quot;date-time&quot;</span>
+    }
+  }
+}</pre></section>
+    <section class="blk"><h4>3. JSON recebido</h4><pre class="code json">{
+  <span class="k">&quot;id&quot;</span>: <span class="n">4</span>,
+  <span class="k">&quot;name&quot;</span>: <span class="s">&quot;Diego Costa&quot;</span>,
+  <span class="k">&quot;email&quot;</span>: <span class="s">&quot;diego.1796259250545@teste.com&quot;</span>,
+  <span class="k">&quot;createdAt&quot;</span>: <span class="s">&quot;2026-12-03T00:54:10.563Z&quot;</span>
+}</pre></section>
+  </div>
+  <section class="blk"><h4>4. Possíveis erros identificados</h4>
+    <p class="none">Nenhum erro de conformidade.</p>
+    
+  </section>
+</article>
+<article class="test" id="ct03">
+  <header class="test-head">
+    <span class="tid">CT03</span>
+    <h3><span class="m m-post">POST</span> <code>/auth/register</code> <span class="arrow">→</span> <span class="st st-cl">400</span></h3>
+    <span class="verdict pass">Conforme</span>
+  </header>
+  <div class="meta">Status recebido <strong>400</strong> · Content-Type <code>application/json; charset=utf-8</code></div>
+  <section class="blk"><h4>1. Requisição enviada</h4><pre class="code req">POST http://localhost:3000/auth/register
+Content-Type: application/json
+
+{}</pre></section>
+  <div class="pair">
+    <section class="blk"><h4>2. JSON Schema esperado <small>status 400, $ref resolvidos</small></h4><pre class="code json">{
+  <span class="k">&quot;type&quot;</span>: <span class="s">&quot;object&quot;</span>,
+  <span class="k">&quot;properties&quot;</span>: {
+    <span class="k">&quot;error&quot;</span>: {
+      <span class="k">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+    },
+    <span class="k">&quot;details&quot;</span>: {
+      <span class="k">&quot;type&quot;</span>: <span class="s">&quot;array&quot;</span>,
+      <span class="k">&quot;items&quot;</span>: {
+        <span class="k">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+      }
+    }
+  }
+}</pre></section>
+    <section class="blk"><h4>3. JSON recebido</h4><pre class="code json">{
+  <span class="k">&quot;error&quot;</span>: <span class="s">&quot;Dados de cadastro inválidos&quot;</span>,
+  <span class="k">&quot;details&quot;</span>: [
+    &quot;name é obrigatório e deve ter ao menos 2 caracteres&quot;,
+    &quot;email é obrigatório e deve ser válido&quot;,
+    &quot;password é obrigatório e deve ter ao menos 6 caracteres&quot;
+  ]
+}</pre></section>
+  </div>
+  <section class="blk"><h4>4. Possíveis erros identificados</h4>
+    <p class="none">Nenhum erro de conformidade.</p>
+    
+  </section>
+</article>
+<article class="test" id="ct04">
+  <header class="test-head">
+    <span class="tid">CT04</span>
+    <h3><span class="m m-post">POST</span> <code>/auth/register</code> <span class="arrow">→</span> <span class="st st-cl">409</span></h3>
+    <span class="verdict pass">Conforme</span>
+  </header>
+  <div class="meta">Status recebido <strong>409</strong> · Content-Type <code>application/json; charset=utf-8</code></div>
+  <section class="blk"><h4>1. Requisição enviada</h4><pre class="code req">POST http://localhost:3000/auth/register
+Content-Type: application/json
+
+{
+  &quot;name&quot;: &quot;Alice Silva&quot;,
+  &quot;email&quot;: &quot;alice@teste.com&quot;,
+  &quot;password&quot;: &quot;123456&quot;
+}</pre></section>
+  <div class="pair">
+    <section class="blk"><h4>2. JSON Schema esperado <small>status 409, $ref resolvidos</small></h4><pre class="code json">{
+  <span class="k">&quot;type&quot;</span>: <span class="s">&quot;object&quot;</span>,
+  <span class="k">&quot;properties&quot;</span>: {
+    <span class="k">&quot;error&quot;</span>: {
+      <span class="k">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+    },
+    <span class="k">&quot;details&quot;</span>: {
+      <span class="k">&quot;type&quot;</span>: <span class="s">&quot;array&quot;</span>,
+      <span class="k">&quot;items&quot;</span>: {
+        <span class="k">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+      }
+    }
+  }
+}</pre></section>
+    <section class="blk"><h4>3. JSON recebido</h4><pre class="code json">{
+  <span class="k">&quot;error&quot;</span>: <span class="s">&quot;Email já cadastrado&quot;</span>
+}</pre></section>
+  </div>
+  <section class="blk"><h4>4. Possíveis erros identificados</h4>
+    <p class="none">Nenhum erro de conformidade.</p>
+    <ul class="issues"><li class="warn"><span class="tag">Aviso</span>$.details: propriedade documentada no schema, mas ausente na resposta</li></ul>
+  </section>
+</article>
+<article class="test" id="ct05">
+  <header class="test-head">
+    <span class="tid">CT05</span>
+    <h3><span class="m m-post">POST</span> <code>/auth/login</code> <span class="arrow">→</span> <span class="st st-ok">200</span></h3>
+    <span class="verdict pass">Conforme</span>
+  </header>
+  <div class="meta">Status recebido <strong>200</strong> · Content-Type <code>application/json; charset=utf-8</code></div>
+  <section class="blk"><h4>1. Requisição enviada</h4><pre class="code req">POST http://localhost:3000/auth/login
+Content-Type: application/json
+
+{
+  &quot;email&quot;: &quot;alice@teste.com&quot;,
+  &quot;password&quot;: &quot;123456&quot;
+}</pre></section>
+  <div class="pair">
+    <section class="blk"><h4>2. JSON Schema esperado <small>status 200, $ref resolvidos</small></h4><pre class="code json">{
+  <span class="k">&quot;type&quot;</span>: <span class="s">&quot;object&quot;</span>,
+  <span class="k">&quot;properties&quot;</span>: {
+    <span class="k">&quot;token&quot;</span>: {
+      <span class="k">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+    },
+    <span class="k">&quot;tokenType&quot;</span>: {
+      <span class="k">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+    },
+    <span class="k">&quot;expiresIn&quot;</span>: {
+      <span class="k">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+    },
+    <span class="k">&quot;user&quot;</span>: {
+      <span class="k">&quot;type&quot;</span>: <span class="s">&quot;object&quot;</span>,
+      <span class="k">&quot;properties&quot;</span>: {
+        <span class="k">&quot;id&quot;</span>: {
+          <span class="k">&quot;type&quot;</span>: <span class="s">&quot;integer&quot;</span>
+        },
+        <span class="k">&quot;name&quot;</span>: {
+          <span class="k">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+        },
+        <span class="k">&quot;email&quot;</span>: {
+          <span class="k">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+        },
+        <span class="k">&quot;createdAt&quot;</span>: {
+          <span class="k">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+          <span class="k">&quot;format&quot;</span>: <span class="s">&quot;date-time&quot;</span>
+        }
+      }
+    }
+  }
+}</pre></section>
+    <section class="blk"><h4>3. JSON recebido</h4><pre class="code json">{
+  <span class="k">&quot;token&quot;</span>: <span class="s">&quot;eyJhbGciOiJIUzI1NiIs…(truncado no relatório)&quot;</span>,
+  <span class="k">&quot;tokenType&quot;</span>: <span class="s">&quot;Bearer&quot;</span>,
+  <span class="k">&quot;expiresIn&quot;</span>: <span class="s">&quot;1h&quot;</span>,
+  <span class="k">&quot;user&quot;</span>: {
+    <span class="k">&quot;id&quot;</span>: <span class="n">1</span>,
+    <span class="k">&quot;name&quot;</span>: <span class="s">&quot;Alice Silva&quot;</span>,
+    <span class="k">&quot;email&quot;</span>: <span class="s">&quot;alice@teste.com&quot;</span>,
+    <span class="k">&quot;createdAt&quot;</span>: <span class="s">&quot;2026-12-03T00:53:31.486Z&quot;</span>
+  }
+}</pre></section>
+  </div>
+  <section class="blk"><h4>4. Possíveis erros identificados</h4>
+    <p class="none">Nenhum erro de conformidade.</p>
+    
+  </section>
+</article>
+<article class="test" id="ct06">
+  <header class="test-head">
+    <span class="tid">CT06</span>
+    <h3><span class="m m-post">POST</span> <code>/auth/login</code> <span class="arrow">→</span> <span class="st st-cl">400</span></h3>
+    <span class="verdict pass">Conforme</span>
+  </header>
+  <div class="meta">Status recebido <strong>400</strong> · Content-Type <code>application/json; charset=utf-8</code></div>
+  <section class="blk"><h4>1. Requisição enviada</h4><pre class="code req">POST http://localhost:3000/auth/login
+Content-Type: application/json
+
+{}</pre></section>
+  <div class="pair">
+    <section class="blk"><h4>2. JSON Schema esperado <small>status 400, $ref resolvidos</small></h4><pre class="code json">{
+  <span class="k">&quot;type&quot;</span>: <span class="s">&quot;object&quot;</span>,
+  <span class="k">&quot;properties&quot;</span>: {
+    <span class="k">&quot;error&quot;</span>: {
+      <span class="k">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+    },
+    <span class="k">&quot;details&quot;</span>: {
+      <span class="k">&quot;type&quot;</span>: <span class="s">&quot;array&quot;</span>,
+      <span class="k">&quot;items&quot;</span>: {
+        <span class="k">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+      }
+    }
+  }
+}</pre></section>
+    <section class="blk"><h4>3. JSON recebido</h4><pre class="code json">{
+  <span class="k">&quot;error&quot;</span>: <span class="s">&quot;email e password são obrigatórios&quot;</span>
+}</pre></section>
+  </div>
+  <section class="blk"><h4>4. Possíveis erros identificados</h4>
+    <p class="none">Nenhum erro de conformidade.</p>
+    <ul class="issues"><li class="warn"><span class="tag">Aviso</span>$.details: propriedade documentada no schema, mas ausente na resposta</li></ul>
+  </section>
+</article>
+<article class="test" id="ct07">
+  <header class="test-head">
+    <span class="tid">CT07</span>
+    <h3><span class="m m-post">POST</span> <code>/auth/login</code> <span class="arrow">→</span> <span class="st st-cl">401</span></h3>
+    <span class="verdict pass">Conforme</span>
+  </header>
+  <div class="meta">Status recebido <strong>401</strong> · Content-Type <code>application/json; charset=utf-8</code></div>
+  <section class="blk"><h4>1. Requisição enviada</h4><pre class="code req">POST http://localhost:3000/auth/login
+Content-Type: application/json
+
+{
+  &quot;email&quot;: &quot;alice@teste.com&quot;,
+  &quot;password&quot;: &quot;senhaerrada&quot;
+}</pre></section>
+  <div class="pair">
+    <section class="blk"><h4>2. JSON Schema esperado <small>status 401, $ref resolvidos</small></h4><pre class="code json">{
+  <span class="k">&quot;type&quot;</span>: <span class="s">&quot;object&quot;</span>,
+  <span class="k">&quot;properties&quot;</span>: {
+    <span class="k">&quot;error&quot;</span>: {
+      <span class="k">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+    },
+    <span class="k">&quot;details&quot;</span>: {
+      <span class="k">&quot;type&quot;</span>: <span class="s">&quot;array&quot;</span>,
+      <span class="k">&quot;items&quot;</span>: {
+        <span class="k">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+      }
+    }
+  }
+}</pre></section>
+    <section class="blk"><h4>3. JSON recebido</h4><pre class="code json">{
+  <span class="k">&quot;error&quot;</span>: <span class="s">&quot;Credenciais inválidas&quot;</span>
+}</pre></section>
+  </div>
+  <section class="blk"><h4>4. Possíveis erros identificados</h4>
+    <p class="none">Nenhum erro de conformidade.</p>
+    <ul class="issues"><li class="warn"><span class="tag">Aviso</span>$.details: propriedade documentada no schema, mas ausente na resposta</li></ul>
+  </section>
+</article>
+<article class="test" id="ct08">
+  <header class="test-head">
+    <span class="tid">CT08</span>
+    <h3><span class="m m-get">GET</span> <code>/products</code> <span class="arrow">→</span> <span class="st st-ok">200</span></h3>
+    <span class="verdict pass">Conforme</span>
+  </header>
+  <div class="meta">Status recebido <strong>200</strong> · Content-Type <code>application/json; charset=utf-8</code></div>
+  <section class="blk"><h4>1. Requisição enviada</h4><pre class="code req">GET http://localhost:3000/products</pre></section>
+  <div class="pair">
+    <section class="blk"><h4>2. JSON Schema esperado <small>status 200, $ref resolvidos</small></h4><pre class="code json">{
+  <span class="k">&quot;type&quot;</span>: <span class="s">&quot;array&quot;</span>,
+  <span class="k">&quot;items&quot;</span>: {
+    <span class="k">&quot;type&quot;</span>: <span class="s">&quot;object&quot;</span>,
+    <span class="k">&quot;properties&quot;</span>: {
+      <span class="k">&quot;id&quot;</span>: {
+        <span class="k">&quot;type&quot;</span>: <span class="s">&quot;integer&quot;</span>
+      },
+      <span class="k">&quot;name&quot;</span>: {
+        <span class="k">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+      },
+      <span class="k">&quot;description&quot;</span>: {
+        <span class="k">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+      },
+      <span class="k">&quot;price&quot;</span>: {
+        <span class="k">&quot;type&quot;</span>: <span class="s">&quot;number&quot;</span>
+      },
+      <span class="k">&quot;stock&quot;</span>: {
+        <span class="k">&quot;type&quot;</span>: <span class="s">&quot;integer&quot;</span>
+      },
+      <span class="k">&quot;createdAt&quot;</span>: {
+        <span class="k">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="k">&quot;format&quot;</span>: <span class="s">&quot;date-time&quot;</span>
+      }
+    }
+  }
+}</pre></section>
+    <section class="blk"><h4>3. JSON recebido</h4><pre class="code json">[
+  {
+    <span class="k">&quot;id&quot;</span>: <span class="n">1</span>,
+    <span class="k">&quot;name&quot;</span>: <span class="s">&quot;Arroz 5kg&quot;</span>,
+    <span class="k">&quot;description&quot;</span>: <span class="s">&quot;Arroz branco tipo 1&quot;</span>,
+    <span class="k">&quot;price&quot;</span>: <span class="n">27.9</span>,
+    <span class="k">&quot;stock&quot;</span>: <span class="n">49</span>,
+    <span class="k">&quot;createdAt&quot;</span>: <span class="s">&quot;2026-12-03T00:53:31.512Z&quot;</span>
+  },
+  {
+    <span class="k">&quot;id&quot;</span>: <span class="n">2</span>,
+    <span class="k">&quot;name&quot;</span>: <span class="s">&quot;Feijão 1kg&quot;</span>,
+    <span class="k">&quot;description&quot;</span>: <span class="s">&quot;Feijão carioca&quot;</span>,
+    <span class="k">&quot;price&quot;</span>: <span class="n">8.49</span>,
+    <span class="k">&quot;stock&quot;</span>: <span class="n">78</span>,
+    <span class="k">&quot;createdAt&quot;</span>: <span class="s">&quot;2026-12-03T00:53:31.512Z&quot;</span>
+  },
+  {
+    <span class="k">&quot;id&quot;</span>: <span class="n">3</span>,
+    <span class="k">&quot;name&quot;</span>: <span class="s">&quot;Café 500g&quot;</span>,
+    <span class="k">&quot;description&quot;</span>: <span class="s">&quot;Café torrado e moído&quot;</span>,
+    <span class="k">&quot;price&quot;</span>: <span class="n">18.9</span>,
+    <span class="k">&quot;stock&quot;</span>: <span class="n">39</span>,
+    <span class="k">&quot;createdAt&quot;</span>: <span class="s">&quot;2026-12-03T00:53:31.512Z&quot;</span>
+  },
+  {
+    <span class="k">&quot;id&quot;</span>: <span class="n">4</span>,
+    <span class="k">&quot;name&quot;</span>: <span class="s">&quot;Leite 1L&quot;</span>,
+    <span class="k">&quot;description&quot;</span>: <span class="s">&quot;Leite integral UHT&quot;</span>,
+    <span class="k">&quot;price&quot;</span>: <span class="n">5.29</span>,
+    <span class="k">&quot;stock&quot;</span>: <span class="n">114</span>,
+    <span class="k">&quot;createdAt&quot;</span>: <span class="s">&quot;2026-12-03T00:53:31.512Z&quot;</span>
+  },
+  {
+    <span class="k">&quot;id&quot;</span>: <span class="n">5</span>,
+    <span class="k">&quot;name&quot;</span>: <span class="s">&quot;Açúcar 1kg&quot;</span>,
+    <span class="k">&quot;description&quot;</span>: <span class="s">&quot;Açúcar refinado&quot;</span>,
+    <span class="k">&quot;price&quot;</span>: <span class="n">4.99</span>,
+    <span class="k">&quot;stock&quot;</span>: <span class="n">58</span>,
+    <span class="k">&quot;createdAt&quot;</span>: <span class="s">&quot;2026-12-03T00:53:31.512Z&quot;</span>
+  },
+  {
+    <span class="k">&quot;id&quot;</span>: <span class="n">6</span>,
+    <span class="k">&quot;name&quot;</span>: <span class="s">&quot;Óleo de Soja 900ml&quot;</span>,
+    <span class="k">&quot;description&quot;</span>: <span class="s">&quot;Óleo de soja refinado&quot;</span>,
+    <span class="k">&quot;price&quot;</span>: <span class="n">7.99</span>,
+    <span class="k">&quot;stock&quot;</span>: <span class="n">0</span>,
+    <span class="k">&quot;createdAt&quot;</span>: <span class="s">&quot;2026-12-03T00:53:31.512Z&quot;</span>
+  }
+]</pre></section>
+  </div>
+  <section class="blk"><h4>4. Possíveis erros identificados</h4>
+    <p class="none">Nenhum erro de conformidade.</p>
+    
+  </section>
+</article>
+<article class="test" id="ct09">
+  <header class="test-head">
+    <span class="tid">CT09</span>
+    <h3><span class="m m-post">POST</span> <code>/products</code> <span class="arrow">→</span> <span class="st st-ok">201</span></h3>
+    <span class="verdict pass">Conforme</span>
+  </header>
+  <div class="meta">Status recebido <strong>201</strong> · Content-Type <code>application/json; charset=utf-8</code></div>
+  <section class="blk"><h4>1. Requisição enviada</h4><pre class="code req">POST http://localhost:3000/products
+Content-Type: application/json
+Authorization: Bearer &lt;token da Alice&gt;
+
+{
+  &quot;name&quot;: &quot;Macarrão 500g&quot;,
+  &quot;description&quot;: &quot;Macarrão espaguete&quot;,
+  &quot;price&quot;: 4.5,
+  &quot;stock&quot;: 100
+}</pre></section>
+  <div class="pair">
+    <section class="blk"><h4>2. JSON Schema esperado <small>status 201, $ref resolvidos</small></h4><pre class="code json">{
+  <span class="k">&quot;type&quot;</span>: <span class="s">&quot;object&quot;</span>,
+  <span class="k">&quot;properties&quot;</span>: {
+    <span class="k">&quot;id&quot;</span>: {
+      <span class="k">&quot;type&quot;</span>: <span class="s">&quot;integer&quot;</span>
+    },
+    <span class="k">&quot;name&quot;</span>: {
+      <span class="k">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+    },
+    <span class="k">&quot;description&quot;</span>: {
+      <span class="k">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+    },
+    <span class="k">&quot;price&quot;</span>: {
+      <span class="k">&quot;type&quot;</span>: <span class="s">&quot;number&quot;</span>
+    },
+    <span class="k">&quot;stock&quot;</span>: {
+      <span class="k">&quot;type&quot;</span>: <span class="s">&quot;integer&quot;</span>
+    },
+    <span class="k">&quot;createdAt&quot;</span>: {
+      <span class="k">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+      <span class="k">&quot;format&quot;</span>: <span class="s">&quot;date-time&quot;</span>
+    }
+  }
+}</pre></section>
+    <section class="blk"><h4>3. JSON recebido</h4><pre class="code json">{
+  <span class="k">&quot;id&quot;</span>: <span class="n">7</span>,
+  <span class="k">&quot;name&quot;</span>: <span class="s">&quot;Macarrão 500g&quot;</span>,
+  <span class="k">&quot;description&quot;</span>: <span class="s">&quot;Macarrão espaguete&quot;</span>,
+  <span class="k">&quot;price&quot;</span>: <span class="n">4.5</span>,
+  <span class="k">&quot;stock&quot;</span>: <span class="n">100</span>,
+  <span class="k">&quot;createdAt&quot;</span>: <span class="s">&quot;2026-12-03T00:54:10.596Z&quot;</span>
+}</pre></section>
+  </div>
+  <section class="blk"><h4>4. Possíveis erros identificados</h4>
+    <p class="none">Nenhum erro de conformidade.</p>
+    
+  </section>
+</article>
+<article class="test" id="ct10">
+  <header class="test-head">
+    <span class="tid">CT10</span>
+    <h3><span class="m m-post">POST</span> <code>/products</code> <span class="arrow">→</span> <span class="st st-cl">400</span></h3>
+    <span class="verdict pass">Conforme</span>
+  </header>
+  <div class="meta">Status recebido <strong>400</strong> · Content-Type <code>application/json; charset=utf-8</code></div>
+  <section class="blk"><h4>1. Requisição enviada</h4><pre class="code req">POST http://localhost:3000/products
+Content-Type: application/json
+Authorization: Bearer &lt;token da Alice&gt;
+
+{}</pre></section>
+  <div class="pair">
+    <section class="blk"><h4>2. JSON Schema esperado <small>status 400, $ref resolvidos</small></h4><pre class="code json">{
+  <span class="k">&quot;type&quot;</span>: <span class="s">&quot;object&quot;</span>,
+  <span class="k">&quot;properties&quot;</span>: {
+    <span class="k">&quot;error&quot;</span>: {
+      <span class="k">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+    },
+    <span class="k">&quot;details&quot;</span>: {
+      <span class="k">&quot;type&quot;</span>: <span class="s">&quot;array&quot;</span>,
+      <span class="k">&quot;items&quot;</span>: {
+        <span class="k">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+      }
+    }
+  }
+}</pre></section>
+    <section class="blk"><h4>3. JSON recebido</h4><pre class="code json">{
+  <span class="k">&quot;error&quot;</span>: <span class="s">&quot;Dados do produto inválidos&quot;</span>,
+  <span class="k">&quot;details&quot;</span>: [
+    &quot;name é obrigatório&quot;,
+    &quot;price deve ser um número maior que zero&quot;,
+    &quot;stock deve ser um inteiro maior ou igual a zero&quot;
+  ]
+}</pre></section>
+  </div>
+  <section class="blk"><h4>4. Possíveis erros identificados</h4>
+    <p class="none">Nenhum erro de conformidade.</p>
+    
+  </section>
+</article>
+<article class="test" id="ct11">
+  <header class="test-head">
+    <span class="tid">CT11</span>
+    <h3><span class="m m-post">POST</span> <code>/products</code> <span class="arrow">→</span> <span class="st st-cl">401</span></h3>
+    <span class="verdict pass">Conforme</span>
+  </header>
+  <div class="meta">Status recebido <strong>401</strong> · Content-Type <code>application/json; charset=utf-8</code></div>
+  <section class="blk"><h4>1. Requisição enviada</h4><pre class="code req">POST http://localhost:3000/products
+Content-Type: application/json
+
+{
+  &quot;name&quot;: &quot;Macarrão 500g&quot;,
+  &quot;description&quot;: &quot;Macarrão espaguete&quot;,
+  &quot;price&quot;: 4.5,
+  &quot;stock&quot;: 100
+}</pre></section>
+  <div class="pair">
+    <section class="blk"><h4>2. JSON Schema esperado <small>status 401, $ref resolvidos</small></h4><pre class="code json">{
+  <span class="k">&quot;type&quot;</span>: <span class="s">&quot;object&quot;</span>,
+  <span class="k">&quot;properties&quot;</span>: {
+    <span class="k">&quot;error&quot;</span>: {
+      <span class="k">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+    },
+    <span class="k">&quot;details&quot;</span>: {
+      <span class="k">&quot;type&quot;</span>: <span class="s">&quot;array&quot;</span>,
+      <span class="k">&quot;items&quot;</span>: {
+        <span class="k">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+      }
+    }
+  }
+}</pre></section>
+    <section class="blk"><h4>3. JSON recebido</h4><pre class="code json">{
+  <span class="k">&quot;error&quot;</span>: <span class="s">&quot;Token de autenticação não informado&quot;</span>
+}</pre></section>
+  </div>
+  <section class="blk"><h4>4. Possíveis erros identificados</h4>
+    <p class="none">Nenhum erro de conformidade.</p>
+    <ul class="issues"><li class="warn"><span class="tag">Aviso</span>$.details: propriedade documentada no schema, mas ausente na resposta</li></ul>
+  </section>
+</article>
+<article class="test" id="ct12">
+  <header class="test-head">
+    <span class="tid">CT12</span>
+    <h3><span class="m m-get">GET</span> <code>/products/{id}</code> <span class="arrow">→</span> <span class="st st-ok">200</span></h3>
+    <span class="verdict pass">Conforme</span>
+  </header>
+  <div class="meta">Status recebido <strong>200</strong> · Content-Type <code>application/json; charset=utf-8</code></div>
+  <section class="blk"><h4>1. Requisição enviada</h4><pre class="code req">GET http://localhost:3000/products/1</pre></section>
+  <div class="pair">
+    <section class="blk"><h4>2. JSON Schema esperado <small>status 200, $ref resolvidos</small></h4><pre class="code json">{
+  <span class="k">&quot;type&quot;</span>: <span class="s">&quot;object&quot;</span>,
+  <span class="k">&quot;properties&quot;</span>: {
+    <span class="k">&quot;id&quot;</span>: {
+      <span class="k">&quot;type&quot;</span>: <span class="s">&quot;integer&quot;</span>
+    },
+    <span class="k">&quot;name&quot;</span>: {
+      <span class="k">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+    },
+    <span class="k">&quot;description&quot;</span>: {
+      <span class="k">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+    },
+    <span class="k">&quot;price&quot;</span>: {
+      <span class="k">&quot;type&quot;</span>: <span class="s">&quot;number&quot;</span>
+    },
+    <span class="k">&quot;stock&quot;</span>: {
+      <span class="k">&quot;type&quot;</span>: <span class="s">&quot;integer&quot;</span>
+    },
+    <span class="k">&quot;createdAt&quot;</span>: {
+      <span class="k">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+      <span class="k">&quot;format&quot;</span>: <span class="s">&quot;date-time&quot;</span>
+    }
+  }
+}</pre></section>
+    <section class="blk"><h4>3. JSON recebido</h4><pre class="code json">{
+  <span class="k">&quot;id&quot;</span>: <span class="n">1</span>,
+  <span class="k">&quot;name&quot;</span>: <span class="s">&quot;Arroz 5kg&quot;</span>,
+  <span class="k">&quot;description&quot;</span>: <span class="s">&quot;Arroz branco tipo 1&quot;</span>,
+  <span class="k">&quot;price&quot;</span>: <span class="n">27.9</span>,
+  <span class="k">&quot;stock&quot;</span>: <span class="n">49</span>,
+  <span class="k">&quot;createdAt&quot;</span>: <span class="s">&quot;2026-12-03T00:53:31.512Z&quot;</span>
+}</pre></section>
+  </div>
+  <section class="blk"><h4>4. Possíveis erros identificados</h4>
+    <p class="none">Nenhum erro de conformidade.</p>
+    
+  </section>
+</article>
+<article class="test" id="ct13">
+  <header class="test-head">
+    <span class="tid">CT13</span>
+    <h3><span class="m m-get">GET</span> <code>/products/{id}</code> <span class="arrow">→</span> <span class="st st-cl">400</span></h3>
+    <span class="verdict pass">Conforme</span>
+  </header>
+  <div class="meta">Status recebido <strong>400</strong> · Content-Type <code>application/json; charset=utf-8</code></div>
+  <section class="blk"><h4>1. Requisição enviada</h4><pre class="code req">GET http://localhost:3000/products/abc</pre></section>
+  <div class="pair">
+    <section class="blk"><h4>2. JSON Schema esperado <small>status 400, $ref resolvidos</small></h4><pre class="code json">{
+  <span class="k">&quot;type&quot;</span>: <span class="s">&quot;object&quot;</span>,
+  <span class="k">&quot;properties&quot;</span>: {
+    <span class="k">&quot;error&quot;</span>: {
+      <span class="k">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+    },
+    <span class="k">&quot;details&quot;</span>: {
+      <span class="k">&quot;type&quot;</span>: <span class="s">&quot;array&quot;</span>,
+      <span class="k">&quot;items&quot;</span>: {
+        <span class="k">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+      }
+    }
+  }
+}</pre></section>
+    <section class="blk"><h4>3. JSON recebido</h4><pre class="code json">{
+  <span class="k">&quot;error&quot;</span>: <span class="s">&quot;id deve ser um inteiro positivo&quot;</span>
+}</pre></section>
+  </div>
+  <section class="blk"><h4>4. Possíveis erros identificados</h4>
+    <p class="none">Nenhum erro de conformidade.</p>
+    <ul class="issues"><li class="warn"><span class="tag">Aviso</span>$.details: propriedade documentada no schema, mas ausente na resposta</li></ul>
+  </section>
+</article>
+<article class="test" id="ct14">
+  <header class="test-head">
+    <span class="tid">CT14</span>
+    <h3><span class="m m-get">GET</span> <code>/products/{id}</code> <span class="arrow">→</span> <span class="st st-cl">404</span></h3>
+    <span class="verdict pass">Conforme</span>
+  </header>
+  <div class="meta">Status recebido <strong>404</strong> · Content-Type <code>application/json; charset=utf-8</code></div>
+  <section class="blk"><h4>1. Requisição enviada</h4><pre class="code req">GET http://localhost:3000/products/9999</pre></section>
+  <div class="pair">
+    <section class="blk"><h4>2. JSON Schema esperado <small>status 404, $ref resolvidos</small></h4><pre class="code json">{
+  <span class="k">&quot;type&quot;</span>: <span class="s">&quot;object&quot;</span>,
+  <span class="k">&quot;properties&quot;</span>: {
+    <span class="k">&quot;error&quot;</span>: {
+      <span class="k">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+    },
+    <span class="k">&quot;details&quot;</span>: {
+      <span class="k">&quot;type&quot;</span>: <span class="s">&quot;array&quot;</span>,
+      <span class="k">&quot;items&quot;</span>: {
+        <span class="k">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+      }
+    }
+  }
+}</pre></section>
+    <section class="blk"><h4>3. JSON recebido</h4><pre class="code json">{
+  <span class="k">&quot;error&quot;</span>: <span class="s">&quot;Produto não encontrado&quot;</span>
+}</pre></section>
+  </div>
+  <section class="blk"><h4>4. Possíveis erros identificados</h4>
+    <p class="none">Nenhum erro de conformidade.</p>
+    <ul class="issues"><li class="warn"><span class="tag">Aviso</span>$.details: propriedade documentada no schema, mas ausente na resposta</li></ul>
+  </section>
+</article>
+<article class="test" id="ct15">
+  <header class="test-head">
+    <span class="tid">CT15</span>
+    <h3><span class="m m-post">POST</span> <code>/purchases</code> <span class="arrow">→</span> <span class="st st-ok">201</span></h3>
+    <span class="verdict pass">Conforme</span>
+  </header>
+  <div class="meta">Status recebido <strong>201</strong> · Content-Type <code>application/json; charset=utf-8</code></div>
+  <section class="blk"><h4>1. Requisição enviada</h4><pre class="code req">POST http://localhost:3000/purchases
+Content-Type: application/json
+Authorization: Bearer &lt;token da Alice&gt;
+
+{
+  &quot;items&quot;: [
+    {
+      &quot;productId&quot;: 1,
+      &quot;quantity&quot;: 1
+    }
+  ]
+}</pre></section>
+  <div class="pair">
+    <section class="blk"><h4>2. JSON Schema esperado <small>status 201, $ref resolvidos</small></h4><pre class="code json">{
+  <span class="k">&quot;type&quot;</span>: <span class="s">&quot;object&quot;</span>,
+  <span class="k">&quot;properties&quot;</span>: {
+    <span class="k">&quot;id&quot;</span>: {
+      <span class="k">&quot;type&quot;</span>: <span class="s">&quot;integer&quot;</span>
+    },
+    <span class="k">&quot;userId&quot;</span>: {
+      <span class="k">&quot;type&quot;</span>: <span class="s">&quot;integer&quot;</span>
+    },
+    <span class="k">&quot;items&quot;</span>: {
+      <span class="k">&quot;type&quot;</span>: <span class="s">&quot;array&quot;</span>,
+      <span class="k">&quot;items&quot;</span>: {
+        <span class="k">&quot;type&quot;</span>: <span class="s">&quot;object&quot;</span>,
+        <span class="k">&quot;properties&quot;</span>: {
+          <span class="k">&quot;productId&quot;</span>: {
+            <span class="k">&quot;type&quot;</span>: <span class="s">&quot;integer&quot;</span>
+          },
+          <span class="k">&quot;productName&quot;</span>: {
+            <span class="k">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+          },
+          <span class="k">&quot;unitPrice&quot;</span>: {
+            <span class="k">&quot;type&quot;</span>: <span class="s">&quot;number&quot;</span>
+          },
+          <span class="k">&quot;quantity&quot;</span>: {
+            <span class="k">&quot;type&quot;</span>: <span class="s">&quot;integer&quot;</span>
+          },
+          <span class="k">&quot;subtotal&quot;</span>: {
+            <span class="k">&quot;type&quot;</span>: <span class="s">&quot;number&quot;</span>
+          }
+        }
+      }
+    },
+    <span class="k">&quot;total&quot;</span>: {
+      <span class="k">&quot;type&quot;</span>: <span class="s">&quot;number&quot;</span>
+    },
+    <span class="k">&quot;status&quot;</span>: {
+      <span class="k">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+    },
+    <span class="k">&quot;createdAt&quot;</span>: {
+      <span class="k">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+      <span class="k">&quot;format&quot;</span>: <span class="s">&quot;date-time&quot;</span>
+    }
+  }
+}</pre></section>
+    <section class="blk"><h4>3. JSON recebido</h4><pre class="code json">{
+  <span class="k">&quot;id&quot;</span>: <span class="n">4</span>,
+  <span class="k">&quot;userId&quot;</span>: <span class="n">1</span>,
+  <span class="k">&quot;items&quot;</span>: [
+    {
+      <span class="k">&quot;productId&quot;</span>: <span class="n">1</span>,
+      <span class="k">&quot;productName&quot;</span>: <span class="s">&quot;Arroz 5kg&quot;</span>,
+      <span class="k">&quot;unitPrice&quot;</span>: <span class="n">27.9</span>,
+      <span class="k">&quot;quantity&quot;</span>: <span class="n">1</span>,
+      <span class="k">&quot;subtotal&quot;</span>: <span class="n">27.9</span>
+    }
+  ],
+  <span class="k">&quot;total&quot;</span>: <span class="n">27.9</span>,
+  <span class="k">&quot;status&quot;</span>: <span class="s">&quot;CONCLUIDA&quot;</span>,
+  <span class="k">&quot;createdAt&quot;</span>: <span class="s">&quot;2026-12-03T00:54:10.600Z&quot;</span>
+}</pre></section>
+  </div>
+  <section class="blk"><h4>4. Possíveis erros identificados</h4>
+    <p class="none">Nenhum erro de conformidade.</p>
+    
+  </section>
+</article>
+<article class="test" id="ct16">
+  <header class="test-head">
+    <span class="tid">CT16</span>
+    <h3><span class="m m-post">POST</span> <code>/purchases</code> <span class="arrow">→</span> <span class="st st-cl">400</span></h3>
+    <span class="verdict pass">Conforme</span>
+  </header>
+  <div class="meta">Status recebido <strong>400</strong> · Content-Type <code>application/json; charset=utf-8</code></div>
+  <section class="blk"><h4>1. Requisição enviada</h4><pre class="code req">POST http://localhost:3000/purchases
+Content-Type: application/json
+Authorization: Bearer &lt;token da Alice&gt;
+
+{
+  &quot;items&quot;: []
+}</pre></section>
+  <div class="pair">
+    <section class="blk"><h4>2. JSON Schema esperado <small>status 400, $ref resolvidos</small></h4><pre class="code json">{
+  <span class="k">&quot;type&quot;</span>: <span class="s">&quot;object&quot;</span>,
+  <span class="k">&quot;properties&quot;</span>: {
+    <span class="k">&quot;error&quot;</span>: {
+      <span class="k">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+    },
+    <span class="k">&quot;details&quot;</span>: {
+      <span class="k">&quot;type&quot;</span>: <span class="s">&quot;array&quot;</span>,
+      <span class="k">&quot;items&quot;</span>: {
+        <span class="k">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+      }
+    }
+  }
+}</pre></section>
+    <section class="blk"><h4>3. JSON recebido</h4><pre class="code json">{
+  <span class="k">&quot;error&quot;</span>: <span class="s">&quot;items deve ser uma lista com ao menos um produto&quot;</span>
+}</pre></section>
+  </div>
+  <section class="blk"><h4>4. Possíveis erros identificados</h4>
+    <p class="none">Nenhum erro de conformidade.</p>
+    <ul class="issues"><li class="warn"><span class="tag">Aviso</span>$.details: propriedade documentada no schema, mas ausente na resposta</li></ul>
+  </section>
+</article>
+<article class="test" id="ct17">
+  <header class="test-head">
+    <span class="tid">CT17</span>
+    <h3><span class="m m-post">POST</span> <code>/purchases</code> <span class="arrow">→</span> <span class="st st-cl">401</span></h3>
+    <span class="verdict pass">Conforme</span>
+  </header>
+  <div class="meta">Status recebido <strong>401</strong> · Content-Type <code>application/json; charset=utf-8</code></div>
+  <section class="blk"><h4>1. Requisição enviada</h4><pre class="code req">POST http://localhost:3000/purchases
+Content-Type: application/json
+
+{
+  &quot;items&quot;: [
+    {
+      &quot;productId&quot;: 1,
+      &quot;quantity&quot;: 1
+    }
+  ]
+}</pre></section>
+  <div class="pair">
+    <section class="blk"><h4>2. JSON Schema esperado <small>status 401, $ref resolvidos</small></h4><pre class="code json">{
+  <span class="k">&quot;type&quot;</span>: <span class="s">&quot;object&quot;</span>,
+  <span class="k">&quot;properties&quot;</span>: {
+    <span class="k">&quot;error&quot;</span>: {
+      <span class="k">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+    },
+    <span class="k">&quot;details&quot;</span>: {
+      <span class="k">&quot;type&quot;</span>: <span class="s">&quot;array&quot;</span>,
+      <span class="k">&quot;items&quot;</span>: {
+        <span class="k">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+      }
+    }
+  }
+}</pre></section>
+    <section class="blk"><h4>3. JSON recebido</h4><pre class="code json">{
+  <span class="k">&quot;error&quot;</span>: <span class="s">&quot;Token de autenticação não informado&quot;</span>
+}</pre></section>
+  </div>
+  <section class="blk"><h4>4. Possíveis erros identificados</h4>
+    <p class="none">Nenhum erro de conformidade.</p>
+    <ul class="issues"><li class="warn"><span class="tag">Aviso</span>$.details: propriedade documentada no schema, mas ausente na resposta</li></ul>
+  </section>
+</article>
+<article class="test" id="ct18">
+  <header class="test-head">
+    <span class="tid">CT18</span>
+    <h3><span class="m m-post">POST</span> <code>/purchases</code> <span class="arrow">→</span> <span class="st st-cl">422</span></h3>
+    <span class="verdict pass">Conforme</span>
+  </header>
+  <div class="meta">Status recebido <strong>422</strong> · Content-Type <code>application/json; charset=utf-8</code></div>
+  <section class="blk"><h4>1. Requisição enviada</h4><pre class="code req">POST http://localhost:3000/purchases
+Content-Type: application/json
+Authorization: Bearer &lt;token da Alice&gt;
+
+{
+  &quot;items&quot;: [
+    {
+      &quot;productId&quot;: 6,
+      &quot;quantity&quot;: 1
+    }
+  ]
+}</pre></section>
+  <div class="pair">
+    <section class="blk"><h4>2. JSON Schema esperado <small>status 422, $ref resolvidos</small></h4><pre class="code json">{
+  <span class="k">&quot;type&quot;</span>: <span class="s">&quot;object&quot;</span>,
+  <span class="k">&quot;properties&quot;</span>: {
+    <span class="k">&quot;error&quot;</span>: {
+      <span class="k">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+    },
+    <span class="k">&quot;details&quot;</span>: {
+      <span class="k">&quot;type&quot;</span>: <span class="s">&quot;array&quot;</span>,
+      <span class="k">&quot;items&quot;</span>: {
+        <span class="k">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+      }
+    }
+  }
+}</pre></section>
+    <section class="blk"><h4>3. JSON recebido</h4><pre class="code json">{
+  <span class="k">&quot;error&quot;</span>: <span class="s">&quot;Não foi possível realizar a compra&quot;</span>,
+  <span class="k">&quot;details&quot;</span>: [
+    &quot;Estoque insuficiente para \&quot;Óleo de Soja 900ml\&quot; (disponível: <span class="n">0</span>, solicitado: <span class="n">1</span>)&quot;
+  ]
+}</pre></section>
+  </div>
+  <section class="blk"><h4>4. Possíveis erros identificados</h4>
+    <p class="none">Nenhum erro de conformidade.</p>
+    
+  </section>
+</article>
+<article class="test" id="ct19">
+  <header class="test-head">
+    <span class="tid">CT19</span>
+    <h3><span class="m m-get">GET</span> <code>/purchases</code> <span class="arrow">→</span> <span class="st st-ok">200</span></h3>
+    <span class="verdict pass">Conforme</span>
+  </header>
+  <div class="meta">Status recebido <strong>200</strong> · Content-Type <code>application/json; charset=utf-8</code></div>
+  <section class="blk"><h4>1. Requisição enviada</h4><pre class="code req">GET http://localhost:3000/purchases
+Authorization: Bearer &lt;token da Alice&gt;</pre></section>
+  <div class="pair">
+    <section class="blk"><h4>2. JSON Schema esperado <small>status 200, $ref resolvidos</small></h4><pre class="code json">{
+  <span class="k">&quot;type&quot;</span>: <span class="s">&quot;array&quot;</span>,
+  <span class="k">&quot;items&quot;</span>: {
+    <span class="k">&quot;type&quot;</span>: <span class="s">&quot;object&quot;</span>,
+    <span class="k">&quot;properties&quot;</span>: {
+      <span class="k">&quot;id&quot;</span>: {
+        <span class="k">&quot;type&quot;</span>: <span class="s">&quot;integer&quot;</span>
+      },
+      <span class="k">&quot;userId&quot;</span>: {
+        <span class="k">&quot;type&quot;</span>: <span class="s">&quot;integer&quot;</span>
+      },
+      <span class="k">&quot;items&quot;</span>: {
+        <span class="k">&quot;type&quot;</span>: <span class="s">&quot;array&quot;</span>,
+        <span class="k">&quot;items&quot;</span>: {
+          <span class="k">&quot;type&quot;</span>: <span class="s">&quot;object&quot;</span>,
+          <span class="k">&quot;properties&quot;</span>: {
+            <span class="k">&quot;productId&quot;</span>: {
+              <span class="k">&quot;type&quot;</span>: <span class="s">&quot;integer&quot;</span>
+            },
+            <span class="k">&quot;productName&quot;</span>: {
+              <span class="k">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+            },
+            <span class="k">&quot;unitPrice&quot;</span>: {
+              <span class="k">&quot;type&quot;</span>: <span class="s">&quot;number&quot;</span>
+            },
+            <span class="k">&quot;quantity&quot;</span>: {
+              <span class="k">&quot;type&quot;</span>: <span class="s">&quot;integer&quot;</span>
+            },
+            <span class="k">&quot;subtotal&quot;</span>: {
+              <span class="k">&quot;type&quot;</span>: <span class="s">&quot;number&quot;</span>
+            }
+          }
+        }
+      },
+      <span class="k">&quot;total&quot;</span>: {
+        <span class="k">&quot;type&quot;</span>: <span class="s">&quot;number&quot;</span>
+      },
+      <span class="k">&quot;status&quot;</span>: {
+        <span class="k">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+      },
+      <span class="k">&quot;createdAt&quot;</span>: {
+        <span class="k">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="k">&quot;format&quot;</span>: <span class="s">&quot;date-time&quot;</span>
+      }
+    }
+  }
+}</pre></section>
+    <section class="blk"><h4>3. JSON recebido</h4><pre class="code json">[
+  {
+    <span class="k">&quot;id&quot;</span>: <span class="n">1</span>,
+    <span class="k">&quot;userId&quot;</span>: <span class="n">1</span>,
+    <span class="k">&quot;items&quot;</span>: [
+      {
+        <span class="k">&quot;productId&quot;</span>: <span class="n">1</span>,
+        <span class="k">&quot;productName&quot;</span>: <span class="s">&quot;Arroz 5kg&quot;</span>,
+        <span class="k">&quot;unitPrice&quot;</span>: <span class="n">27.9</span>,
+        <span class="k">&quot;quantity&quot;</span>: <span class="n">1</span>,
+        <span class="k">&quot;subtotal&quot;</span>: <span class="n">27.9</span>
+      },
+      {
+        <span class="k">&quot;productId&quot;</span>: <span class="n">2</span>,
+        <span class="k">&quot;productName&quot;</span>: <span class="s">&quot;Feijão 1kg&quot;</span>,
+        <span class="k">&quot;unitPrice&quot;</span>: <span class="n">8.49</span>,
+        <span class="k">&quot;quantity&quot;</span>: <span class="n">2</span>,
+        <span class="k">&quot;subtotal&quot;</span>: <span class="n">16.98</span>
+      }
+    ],
+    <span class="k">&quot;total&quot;</span>: <span class="n">44.88</span>,
+    <span class="k">&quot;status&quot;</span>: <span class="s">&quot;CONCLUIDA&quot;</span>,
+    <span class="k">&quot;createdAt&quot;</span>: <span class="s">&quot;2026-12-03T00:53:31.512Z&quot;</span>
+  },
+  {
+    <span class="k">&quot;id&quot;</span>: <span class="n">2</span>,
+    <span class="k">&quot;userId&quot;</span>: <span class="n">1</span>,
+    <span class="k">&quot;items&quot;</span>: [
+      {
+        <span class="k">&quot;productId&quot;</span>: <span class="n">3</span>,
+        <span class="k">&quot;productName&quot;</span>: <span class="s">&quot;Café 500g&quot;</span>,
+        <span class="k">&quot;unitPrice&quot;</span>: <span class="n">18.9</span>,
+        <span class="k">&quot;quantity&quot;</span>: <span class="n">1</span>,
+        <span class="k">&quot;subtotal&quot;</span>: <span class="n">18.9</span>
+      }
+    ],
+    <span class="k">&quot;total&quot;</span>: <span class="n">18.9</span>,
+    <span class="k">&quot;status&quot;</span>: <span class="s">&quot;CONCLUIDA&quot;</span>,
+    <span class="k">&quot;createdAt&quot;</span>: <span class="s">&quot;2026-12-03T00:53:31.512Z&quot;</span>
+  },
+  {
+    <span class="k">&quot;id&quot;</span>: <span class="n">4</span>,
+    <span class="k">&quot;userId&quot;</span>: <span class="n">1</span>,
+    <span class="k">&quot;items&quot;</span>: [
+      {
+        <span class="k">&quot;productId&quot;</span>: <span class="n">1</span>,
+        <span class="k">&quot;productName&quot;</span>: <span class="s">&quot;Arroz 5kg&quot;</span>,
+        <span class="k">&quot;unitPrice&quot;</span>: <span class="n">27.9</span>,
+        <span class="k">&quot;quantity&quot;</span>: <span class="n">1</span>,
+        <span class="k">&quot;subtotal&quot;</span>: <span class="n">27.9</span>
+      }
+    ],
+    <span class="k">&quot;total&quot;</span>: <span class="n">27.9</span>,
+    <span class="k">&quot;status&quot;</span>: <span class="s">&quot;CONCLUIDA&quot;</span>,
+    <span class="k">&quot;createdAt&quot;</span>: <span class="s">&quot;2026-12-03T00:54:10.600Z&quot;</span>
+  }
+]</pre></section>
+  </div>
+  <section class="blk"><h4>4. Possíveis erros identificados</h4>
+    <p class="none">Nenhum erro de conformidade.</p>
+    
+  </section>
+</article>
+<article class="test" id="ct20">
+  <header class="test-head">
+    <span class="tid">CT20</span>
+    <h3><span class="m m-get">GET</span> <code>/purchases</code> <span class="arrow">→</span> <span class="st st-cl">401</span></h3>
+    <span class="verdict pass">Conforme</span>
+  </header>
+  <div class="meta">Status recebido <strong>401</strong> · Content-Type <code>application/json; charset=utf-8</code></div>
+  <section class="blk"><h4>1. Requisição enviada</h4><pre class="code req">GET http://localhost:3000/purchases</pre></section>
+  <div class="pair">
+    <section class="blk"><h4>2. JSON Schema esperado <small>status 401, $ref resolvidos</small></h4><pre class="code json">{
+  <span class="k">&quot;type&quot;</span>: <span class="s">&quot;object&quot;</span>,
+  <span class="k">&quot;properties&quot;</span>: {
+    <span class="k">&quot;error&quot;</span>: {
+      <span class="k">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+    },
+    <span class="k">&quot;details&quot;</span>: {
+      <span class="k">&quot;type&quot;</span>: <span class="s">&quot;array&quot;</span>,
+      <span class="k">&quot;items&quot;</span>: {
+        <span class="k">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+      }
+    }
+  }
+}</pre></section>
+    <section class="blk"><h4>3. JSON recebido</h4><pre class="code json">{
+  <span class="k">&quot;error&quot;</span>: <span class="s">&quot;Token de autenticação não informado&quot;</span>
+}</pre></section>
+  </div>
+  <section class="blk"><h4>4. Possíveis erros identificados</h4>
+    <p class="none">Nenhum erro de conformidade.</p>
+    <ul class="issues"><li class="warn"><span class="tag">Aviso</span>$.details: propriedade documentada no schema, mas ausente na resposta</li></ul>
+  </section>
+</article>
+<article class="test" id="ct21">
+  <header class="test-head">
+    <span class="tid">CT21</span>
+    <h3><span class="m m-get">GET</span> <code>/purchases/{id}</code> <span class="arrow">→</span> <span class="st st-ok">200</span></h3>
+    <span class="verdict pass">Conforme</span>
+  </header>
+  <div class="meta">Status recebido <strong>200</strong> · Content-Type <code>application/json; charset=utf-8</code></div>
+  <section class="blk"><h4>1. Requisição enviada</h4><pre class="code req">GET http://localhost:3000/purchases/1
+Authorization: Bearer &lt;token da Alice&gt;</pre></section>
+  <div class="pair">
+    <section class="blk"><h4>2. JSON Schema esperado <small>status 200, $ref resolvidos</small></h4><pre class="code json">{
+  <span class="k">&quot;type&quot;</span>: <span class="s">&quot;object&quot;</span>,
+  <span class="k">&quot;properties&quot;</span>: {
+    <span class="k">&quot;id&quot;</span>: {
+      <span class="k">&quot;type&quot;</span>: <span class="s">&quot;integer&quot;</span>
+    },
+    <span class="k">&quot;userId&quot;</span>: {
+      <span class="k">&quot;type&quot;</span>: <span class="s">&quot;integer&quot;</span>
+    },
+    <span class="k">&quot;items&quot;</span>: {
+      <span class="k">&quot;type&quot;</span>: <span class="s">&quot;array&quot;</span>,
+      <span class="k">&quot;items&quot;</span>: {
+        <span class="k">&quot;type&quot;</span>: <span class="s">&quot;object&quot;</span>,
+        <span class="k">&quot;properties&quot;</span>: {
+          <span class="k">&quot;productId&quot;</span>: {
+            <span class="k">&quot;type&quot;</span>: <span class="s">&quot;integer&quot;</span>
+          },
+          <span class="k">&quot;productName&quot;</span>: {
+            <span class="k">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+          },
+          <span class="k">&quot;unitPrice&quot;</span>: {
+            <span class="k">&quot;type&quot;</span>: <span class="s">&quot;number&quot;</span>
+          },
+          <span class="k">&quot;quantity&quot;</span>: {
+            <span class="k">&quot;type&quot;</span>: <span class="s">&quot;integer&quot;</span>
+          },
+          <span class="k">&quot;subtotal&quot;</span>: {
+            <span class="k">&quot;type&quot;</span>: <span class="s">&quot;number&quot;</span>
+          }
+        }
+      }
+    },
+    <span class="k">&quot;total&quot;</span>: {
+      <span class="k">&quot;type&quot;</span>: <span class="s">&quot;number&quot;</span>
+    },
+    <span class="k">&quot;status&quot;</span>: {
+      <span class="k">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+    },
+    <span class="k">&quot;createdAt&quot;</span>: {
+      <span class="k">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+      <span class="k">&quot;format&quot;</span>: <span class="s">&quot;date-time&quot;</span>
+    }
+  }
+}</pre></section>
+    <section class="blk"><h4>3. JSON recebido</h4><pre class="code json">{
+  <span class="k">&quot;id&quot;</span>: <span class="n">1</span>,
+  <span class="k">&quot;userId&quot;</span>: <span class="n">1</span>,
+  <span class="k">&quot;items&quot;</span>: [
+    {
+      <span class="k">&quot;productId&quot;</span>: <span class="n">1</span>,
+      <span class="k">&quot;productName&quot;</span>: <span class="s">&quot;Arroz 5kg&quot;</span>,
+      <span class="k">&quot;unitPrice&quot;</span>: <span class="n">27.9</span>,
+      <span class="k">&quot;quantity&quot;</span>: <span class="n">1</span>,
+      <span class="k">&quot;subtotal&quot;</span>: <span class="n">27.9</span>
+    },
+    {
+      <span class="k">&quot;productId&quot;</span>: <span class="n">2</span>,
+      <span class="k">&quot;productName&quot;</span>: <span class="s">&quot;Feijão 1kg&quot;</span>,
+      <span class="k">&quot;unitPrice&quot;</span>: <span class="n">8.49</span>,
+      <span class="k">&quot;quantity&quot;</span>: <span class="n">2</span>,
+      <span class="k">&quot;subtotal&quot;</span>: <span class="n">16.98</span>
+    }
+  ],
+  <span class="k">&quot;total&quot;</span>: <span class="n">44.88</span>,
+  <span class="k">&quot;status&quot;</span>: <span class="s">&quot;CONCLUIDA&quot;</span>,
+  <span class="k">&quot;createdAt&quot;</span>: <span class="s">&quot;2026-12-03T00:53:31.512Z&quot;</span>
+}</pre></section>
+  </div>
+  <section class="blk"><h4>4. Possíveis erros identificados</h4>
+    <p class="none">Nenhum erro de conformidade.</p>
+    
+  </section>
+</article>
+<article class="test" id="ct22">
+  <header class="test-head">
+    <span class="tid">CT22</span>
+    <h3><span class="m m-get">GET</span> <code>/purchases/{id}</code> <span class="arrow">→</span> <span class="st st-cl">400</span></h3>
+    <span class="verdict pass">Conforme</span>
+  </header>
+  <div class="meta">Status recebido <strong>400</strong> · Content-Type <code>application/json; charset=utf-8</code></div>
+  <section class="blk"><h4>1. Requisição enviada</h4><pre class="code req">GET http://localhost:3000/purchases/abc
+Authorization: Bearer &lt;token da Alice&gt;</pre></section>
+  <div class="pair">
+    <section class="blk"><h4>2. JSON Schema esperado <small>status 400, $ref resolvidos</small></h4><pre class="code json">{
+  <span class="k">&quot;type&quot;</span>: <span class="s">&quot;object&quot;</span>,
+  <span class="k">&quot;properties&quot;</span>: {
+    <span class="k">&quot;error&quot;</span>: {
+      <span class="k">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+    },
+    <span class="k">&quot;details&quot;</span>: {
+      <span class="k">&quot;type&quot;</span>: <span class="s">&quot;array&quot;</span>,
+      <span class="k">&quot;items&quot;</span>: {
+        <span class="k">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+      }
+    }
+  }
+}</pre></section>
+    <section class="blk"><h4>3. JSON recebido</h4><pre class="code json">{
+  <span class="k">&quot;error&quot;</span>: <span class="s">&quot;id deve ser um inteiro positivo&quot;</span>
+}</pre></section>
+  </div>
+  <section class="blk"><h4>4. Possíveis erros identificados</h4>
+    <p class="none">Nenhum erro de conformidade.</p>
+    <ul class="issues"><li class="warn"><span class="tag">Aviso</span>$.details: propriedade documentada no schema, mas ausente na resposta</li></ul>
+  </section>
+</article>
+<article class="test" id="ct23">
+  <header class="test-head">
+    <span class="tid">CT23</span>
+    <h3><span class="m m-get">GET</span> <code>/purchases/{id}</code> <span class="arrow">→</span> <span class="st st-cl">401</span></h3>
+    <span class="verdict pass">Conforme</span>
+  </header>
+  <div class="meta">Status recebido <strong>401</strong> · Content-Type <code>application/json; charset=utf-8</code></div>
+  <section class="blk"><h4>1. Requisição enviada</h4><pre class="code req">GET http://localhost:3000/purchases/1</pre></section>
+  <div class="pair">
+    <section class="blk"><h4>2. JSON Schema esperado <small>status 401, $ref resolvidos</small></h4><pre class="code json">{
+  <span class="k">&quot;type&quot;</span>: <span class="s">&quot;object&quot;</span>,
+  <span class="k">&quot;properties&quot;</span>: {
+    <span class="k">&quot;error&quot;</span>: {
+      <span class="k">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+    },
+    <span class="k">&quot;details&quot;</span>: {
+      <span class="k">&quot;type&quot;</span>: <span class="s">&quot;array&quot;</span>,
+      <span class="k">&quot;items&quot;</span>: {
+        <span class="k">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+      }
+    }
+  }
+}</pre></section>
+    <section class="blk"><h4>3. JSON recebido</h4><pre class="code json">{
+  <span class="k">&quot;error&quot;</span>: <span class="s">&quot;Token de autenticação não informado&quot;</span>
+}</pre></section>
+  </div>
+  <section class="blk"><h4>4. Possíveis erros identificados</h4>
+    <p class="none">Nenhum erro de conformidade.</p>
+    <ul class="issues"><li class="warn"><span class="tag">Aviso</span>$.details: propriedade documentada no schema, mas ausente na resposta</li></ul>
+  </section>
+</article>
+<article class="test" id="ct24">
+  <header class="test-head">
+    <span class="tid">CT24</span>
+    <h3><span class="m m-get">GET</span> <code>/purchases/{id}</code> <span class="arrow">→</span> <span class="st st-cl">404</span></h3>
+    <span class="verdict pass">Conforme</span>
+  </header>
+  <div class="meta">Status recebido <strong>404</strong> · Content-Type <code>application/json; charset=utf-8</code></div>
+  <section class="blk"><h4>1. Requisição enviada</h4><pre class="code req">GET http://localhost:3000/purchases/9999
+Authorization: Bearer &lt;token da Alice&gt;</pre></section>
+  <div class="pair">
+    <section class="blk"><h4>2. JSON Schema esperado <small>status 404, $ref resolvidos</small></h4><pre class="code json">{
+  <span class="k">&quot;type&quot;</span>: <span class="s">&quot;object&quot;</span>,
+  <span class="k">&quot;properties&quot;</span>: {
+    <span class="k">&quot;error&quot;</span>: {
+      <span class="k">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+    },
+    <span class="k">&quot;details&quot;</span>: {
+      <span class="k">&quot;type&quot;</span>: <span class="s">&quot;array&quot;</span>,
+      <span class="k">&quot;items&quot;</span>: {
+        <span class="k">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+      }
+    }
+  }
+}</pre></section>
+    <section class="blk"><h4>3. JSON recebido</h4><pre class="code json">{
+  <span class="k">&quot;error&quot;</span>: <span class="s">&quot;Compra não encontrada&quot;</span>
+}</pre></section>
+  </div>
+  <section class="blk"><h4>4. Possíveis erros identificados</h4>
+    <p class="none">Nenhum erro de conformidade.</p>
+    <ul class="issues"><li class="warn"><span class="tag">Aviso</span>$.details: propriedade documentada no schema, mas ausente na resposta</li></ul>
+  </section>
+</article></div>
+</section>
+
+<footer>O token JWT retornado em CT05 foi truncado neste relatório. Rotas protegidas usaram <code>Authorization: Bearer &lt;token da Alice&gt;</code>. Os testes criaram um usuário (CT02), um produto (CT09) e uma compra (CT15) no banco em memória.</footer>
+</div>
