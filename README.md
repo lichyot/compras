@@ -154,6 +154,28 @@ Camadas: `SERVER`, `DATABASE`, `MIDDLEWARE:*`, `CONTROLLER:*`, `SERVICE:*`, `REP
 
 Cada requisição recebe um `requestId`, devolvido no header `X-Request-Id`. Para seguir uma requisição de ponta a ponta, filtre o `logs/app.log` por esse valor.
 
+## Testes automatizados
+
+Testes de contrato (status code + JSON Schema do Swagger) escritos com **Mocha**, **Chai** e **Supertest**, com relatório HTML via **Mochawesome**.
+
+```
+test/
+├── health/ auth/ products/ purchases/   # um módulo por pasta (*.test.js)
+├── fixtures/                            # massa de dados em JSON
+└── helpers/                             # login, cliente HTTP, validação de schema
+```
+
+1. Copie `.env.example` para `.env` (URL da API e credenciais do usuário de teste).
+2. Suba a API (`npm start`) em outro terminal.
+3. Rode os testes:
+
+```bash
+npm test                 # todos
+npm run test:auth        # também: test:health, test:products, test:purchases
+```
+
+O relatório é gerado em `reports/mochawesome/relatorio-testes-api.html`.
+
 ## URLs importantes
 
 - API: http://localhost:3000
@@ -165,5 +187,4 @@ Cada requisição recebe um `requestId`, devolvido no header `X-Request-Id`. Par
 
 - O banco é em memória: **reiniciar a API apaga os dados criados** e restaura os dados de teste.
 - O segredo JWT padrão serve só para desenvolvimento. Em qualquer outro ambiente, defina `JWT_SECRET`.
-- Testes automatizados ainda não fazem parte do projeto; eles serão adicionados depois.
 - No Swagger, faça login em `POST /auth/login`, copie o `token` e use o botão **Authorize** para chamar as rotas protegidas.

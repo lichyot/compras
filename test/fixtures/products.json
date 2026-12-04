@@ -1,0 +1,7 @@
+{
+  "novoProduto": { "name": "Macarrão 500g", "description": "Macarrão espaguete", "price": 4.5, "stock": 100 },
+  "produtoVazio": {},
+  "idExistente": 1,
+  "idInvalido": "abc",
+  "idInexistente": 9999
+}

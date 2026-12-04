@@ -1,0 +1,8 @@
+{
+  "compraValida": { "items": [{ "productId": 1, "quantity": 1 }] },
+  "compraSemItens": { "items": [] },
+  "compraSemEstoque": { "items": [{ "productId": 6, "quantity": 1 }] },
+  "idExistente": 1,
+  "idInvalido": "abc",
+  "idInexistente": 9999
+}
