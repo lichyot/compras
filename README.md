@@ -156,25 +156,89 @@ Cada requisição recebe um `requestId`, devolvido no header `X-Request-Id`. Par
 
 ## Testes automatizados
 
-Testes de contrato (status code + JSON Schema do Swagger) escritos com **Mocha**, **Chai** e **Supertest**, com relatório HTML via **Mochawesome**.
+Testes de contrato escritos com **Mocha**, **Chai** e **Supertest**. Cada teste envia uma requisição real à API e valida:
+
+1. o **status code** esperado;
+2. o header `Content-Type` como `application/json`;
+3. o **corpo da resposta** contra o **JSON Schema documentado no Swagger** (`src/docs/swagger.json`) para aquela operação + status code, usando **AJV** (`ajv` + `ajv-formats`).
+
+O relatório HTML é gerado pelo **Mochawesome**.
+
+### Estrutura
 
 ```
 test/
-├── health/ auth/ products/ purchases/   # um módulo por pasta (*.test.js)
-├── fixtures/                            # massa de dados em JSON
-└── helpers/                             # login, cliente HTTP, validação de schema
+├── health/health.test.js         # GET /health
+├── auth/auth.test.js             # POST /auth/register, POST /auth/login
+├── products/products.test.js     # GET/POST /products, GET /products/{id}
+├── purchases/purchases.test.js   # POST/GET /purchases, GET /purchases/{id}
+├── fixtures/                     # massa de dados em JSON (auth, products, purchases)
+└── helpers/
+    ├── request.js                # cliente Supertest apontando para BASE_URL
+    ├── login.js                  # obterToken(): faz login e devolve o JWT
+    ├── schema.js                 # lê o Swagger, resolve os $ref e valida o corpo com AJV
+    └── asserts.js                # validarContrato(): status + Content-Type + JSON Schema
 ```
 
-1. Copie `.env.example` para `.env` (URL da API e credenciais do usuário de teste).
+A configuração do Mocha fica em `.mocharc.json` (carrega o `.env` via `dotenv`, timeout de 10 s e reporter Mochawesome).
+
+### Casos de teste
+
+| ID   | Operação                | Status | Cenário                                              |
+|------|-------------------------|--------|------------------------------------------------------|
+| CT01 | `GET /health`           | 200    | Retorna o status da API                              |
+| CT02 | `POST /auth/register`   | 201    | Cadastra usuário válido (email único gerado por `Date.now()`); a resposta não expõe `password` |
+| CT03 | `POST /auth/register`   | 400    | Corpo vazio                                          |
+| CT04 | `POST /auth/register`   | 409    | Email já cadastrado (`alice@teste.com`)              |
+| CT05 | `POST /auth/login`      | 200    | Credenciais válidas do `.env`; retorna `token`       |
+| CT06 | `POST /auth/login`      | 400    | Corpo vazio                                          |
+| CT07 | `POST /auth/login`      | 401    | Senha incorreta                                      |
+| CT08 | `GET /products`         | 200    | Lista os produtos                                    |
+| CT09 | `POST /products`        | 201    | Cadastra produto válido (com token)                  |
+| CT10 | `POST /products`        | 400    | Corpo vazio                                          |
+| CT11 | `POST /products`        | 401    | Sem token                                            |
+| CT12 | `GET /products/{id}`    | 200    | Produto existente (`id=1`)                           |
+| CT13 | `GET /products/{id}`    | 400    | Id inválido (`abc`)                                  |
+| CT14 | `GET /products/{id}`    | 404    | Id inexistente (`9999`)                              |
+| CT15 | `POST /purchases`       | 201    | Compra válida (1× Arroz 5kg)                         |
+| CT16 | `POST /purchases`       | 400    | Lista de itens vazia                                 |
+| CT17 | `POST /purchases`       | 401    | Sem token                                            |
+| CT18 | `POST /purchases`       | 422    | Produto sem estoque (Óleo de Soja, `id=6`)           |
+| CT19 | `GET /purchases`        | 200    | Compras do usuário autenticado                       |
+| CT20 | `GET /purchases`        | 401    | Sem token                                            |
+| CT21 | `GET /purchases/{id}`   | 200    | Compra do próprio usuário (`id=1`, da Alice)         |
+| CT22 | `GET /purchases/{id}`   | 400    | Id inválido (`abc`)                                  |
+| CT23 | `GET /purchases/{id}`   | 401    | Sem token                                            |
+| CT24 | `GET /purchases/{id}`   | 404    | Id inexistente (`9999`)                              |
+
+Os testes de produtos e compras fazem login uma vez no `before` (`helpers/login.js`) usando o usuário do `.env`.
+
+### Como executar
+
+1. Copie `.env.example` para `.env` e ajuste as variáveis:
+
+   | Variável        | Exemplo                 | Descrição                              |
+   |-----------------|-------------------------|----------------------------------------|
+   | `BASE_URL`      | `http://localhost:3000` | URL da API sob teste                   |
+   | `USER_EMAIL`    | `alice@teste.com`       | Email de um usuário dos dados de teste |
+   | `USER_PASSWORD` | `123456`                | Senha desse usuário                    |
+
+   > O usuário precisa ser a **Alice** (`alice@teste.com`), pois o CT21 consulta a compra `1`, que pertence a ela.
+
 2. Suba a API (`npm start`) em outro terminal.
 3. Rode os testes:
 
 ```bash
-npm test                 # todos
-npm run test:auth        # também: test:health, test:products, test:purchases
+npm test                 # todos os módulos
+npm run test:health      # só /health
+npm run test:auth        # só autenticação
+npm run test:products    # só produtos
+npm run test:purchases   # só compras
 ```
 
-O relatório é gerado em `reports/mochawesome/relatorio-testes-api.html`.
+O relatório é gerado em `reports/mochawesome/relatorio-testes-api.html` (com gráficos e o código de cada teste).
+
+> Como o banco é em memória, os testes que criam dados (CT02, CT09, CT15) alteram o estado da API — o CT15, por exemplo, baixa 1 unidade do estoque do Arroz. Reinicie a API para voltar aos dados de teste originais.
 
 ## URLs importantes
 
