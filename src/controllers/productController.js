@@ -13,10 +13,23 @@ const parseId = (value) => {
   return id;
 };
 
-// Listar produtos (público)
+// Lê um parâmetro de paginação da query string; ausente → valor padrão
+const parsePaginationParam = (value, name, fallback, max = Infinity) => {
+  if (value === undefined) return fallback;
+  const n = Number(value);
+  if (value === '' || !Number.isInteger(n) || n <= 0 || n > max) {
+    const limite = max === Infinity ? '' : ` entre 1 e ${max}`;
+    throw new AppError(`${name} deve ser um inteiro positivo${limite}`, 400);
+  }
+  return n;
+};
+
+// Listar produtos com paginação (público)
 router.get('/products', (req, res) => {
-  logger.info('GET /products', { requestId: req.requestId });
-  res.status(200).json(productService.list());
+  const page = parsePaginationParam(req.query.page, 'page', 1);
+  const limit = parsePaginationParam(req.query.limit, 'limit', productService.DEFAULT_LIMIT, productService.MAX_LIMIT);
+  logger.info('GET /products', { requestId: req.requestId, page, limit });
+  res.status(200).json(productService.list({ page, limit }));
 });
 
 // Detalhar produto (público)

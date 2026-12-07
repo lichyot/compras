@@ -62,7 +62,7 @@ Variáveis de ambiente opcionais:
 | GET    | `/health`          | –    | Saúde da API (status, uptime, banco, memória)  |
 | POST   | `/auth/register`   | –    | Cadastro de usuário                            |
 | POST   | `/auth/login`      | –    | Login; retorna o token JWT                     |
-| GET    | `/products`        | –    | Lista produtos                                 |
+| GET    | `/products`        | –    | Lista produtos com paginação (`?page=&limit=`) |
 | GET    | `/products/:id`    | –    | Detalha um produto                             |
 | POST   | `/products`        | JWT  | Cadastra um produto                            |
 | POST   | `/purchases`       | JWT  | Realiza uma compra                             |
@@ -72,6 +72,22 @@ Variáveis de ambiente opcionais:
 | GET    | `/api-docs.json`   | –    | Especificação OpenAPI em JSON                  |
 
 Rotas protegidas exigem o header `Authorization: Bearer <token>`.
+
+### Paginação em `GET /products`
+
+| Parâmetro | Padrão | Regra                         |
+|-----------|--------|-------------------------------|
+| `page`    | `1`    | Inteiro positivo              |
+| `limit`   | `10`   | Inteiro entre 1 e 100         |
+
+Valores inválidos retornam `400`. Uma página além da última retorna `200` com `data` vazio.
+
+```json
+{
+  "data": [{ "id": 1, "name": "Arroz 5kg", "...": "..." }],
+  "pagination": { "page": 1, "limit": 10, "total": 6, "totalPages": 1 }
+}
+```
 
 ### Exemplos
 
@@ -193,7 +209,7 @@ A configuração do Mocha fica em `.mocharc.json` (carrega o `.env` via `dotenv`
 | CT05 | `POST /auth/login`      | 200    | Credenciais válidas do `.env`; retorna `token`       |
 | CT06 | `POST /auth/login`      | 400    | Corpo vazio                                          |
 | CT07 | `POST /auth/login`      | 401    | Senha incorreta                                      |
-| CT08 | `GET /products`         | 200    | Lista os produtos                                    |
+| CT08 | `GET /products`         | 200    | Primeira página com os valores padrão (`page=1`, `limit=10`) |
 | CT09 | `POST /products`        | 201    | Cadastra produto válido (com token)                  |
 | CT10 | `POST /products`        | 400    | Corpo vazio                                          |
 | CT11 | `POST /products`        | 401    | Sem token                                            |
@@ -210,6 +226,9 @@ A configuração do Mocha fica em `.mocharc.json` (carrega o `.env` via `dotenv`
 | CT22 | `GET /purchases/{id}`   | 400    | Id inválido (`abc`)                                  |
 | CT23 | `GET /purchases/{id}`   | 401    | Sem token                                            |
 | CT24 | `GET /purchases/{id}`   | 404    | Id inexistente (`9999`)                              |
+| CT25 | `GET /products`         | 200    | Página e limite informados (`page=2`, `limit=2` → ids 3 e 4) |
+| CT26 | `GET /products`         | 200    | Página além da última retorna `data` vazio           |
+| CT27 | `GET /products`         | 400    | `limit` acima do máximo (`101`)                      |
 
 Os testes de produtos e compras fazem login uma vez no `before` (`helpers/login.js`) usando o usuário do `.env`.
 
