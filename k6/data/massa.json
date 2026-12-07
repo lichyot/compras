@@ -1,0 +1,6 @@
+{
+  "senhaPadrao": "123456",
+  "novoUsuario": { "name": "Usuário Performance", "emailPrefixo": "perf", "emailDominio": "teste.com" },
+  "novoProduto": { "name": "Produto Performance", "description": "Criado pelo teste de performance", "price": 9.9, "stock": 1000 },
+  "quantidadeCompra": 1
+}
