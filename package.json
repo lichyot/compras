@@ -10,7 +10,8 @@
     "test:health": "mocha test/health",
     "test:auth": "mocha test/auth",
     "test:products": "mocha test/products",
-    "test:purchases": "mocha test/purchases"
+    "test:purchases": "mocha test/purchases",
+    "test:performance": "K6_WEB_DASHBOARD=true K6_WEB_DASHBOARD_EXPORT=reports/k6/relatorio-performance.html k6 run k6/tests/fluxo-principal.test.js"
   },
   "license": "MIT",
   "dependencies": {
