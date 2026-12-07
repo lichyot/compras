@@ -5,10 +5,20 @@ const { createLogger } = require('../utils/logger');
 
 const logger = createLogger('SERVICE:Product');
 
+const DEFAULT_LIMIT = 10;
+const MAX_LIMIT = 100;
+
 module.exports = {
-  list() {
-    logger.debug('Listando produtos');
-    return productRepository.findAll();
+  DEFAULT_LIMIT,
+  MAX_LIMIT,
+
+  list({ page = 1, limit = DEFAULT_LIMIT } = {}) {
+    logger.debug('Listando produtos', { page, limit });
+    const { items, total } = productRepository.findPage({ offset: (page - 1) * limit, limit });
+    return {
+      data: items,
+      pagination: { page, limit, total, totalPages: Math.ceil(total / limit) },
+    };
   },
 
   getById(id) {

@@ -12,9 +12,34 @@ describe('Produtos', () => {
   });
 
   describe('GET /products', () => {
-    it('CT08 - Deve retornar 200 com a lista de produtos', async () => {
+    const contrato = { caminho: '/products', metodo: 'get' };
+
+    it('CT08 - Deve retornar 200 com a primeira página de produtos (page=1, limit=10)', async () => {
       const resposta = await request().get('/products');
-      validarContrato(resposta, { caminho: '/products', metodo: 'get', status: 200 });
+      validarContrato(resposta, { ...contrato, status: 200 });
+      expect(resposta.body.pagination).to.include({ page: 1, limit: 10 });
+      expect(resposta.body.data.length).to.be.at.most(10);
+    });
+
+    it('CT25 - Deve retornar 200 com a página e o limite informados', async () => {
+      const { page, limit } = dados.paginacao;
+      const resposta = await request().get('/products').query({ page, limit });
+      validarContrato(resposta, { ...contrato, status: 200 });
+      const { pagination, data } = resposta.body;
+      expect(pagination).to.include({ page, limit });
+      expect(pagination.totalPages).to.equal(Math.ceil(pagination.total / limit));
+      expect(data.map((p) => p.id)).to.deep.equal([3, 4]);
+    });
+
+    it('CT26 - Deve retornar 200 com lista vazia para página além da última', async () => {
+      const resposta = await request().get('/products').query({ page: 9999 });
+      validarContrato(resposta, { ...contrato, status: 200 });
+      expect(resposta.body.data).to.be.an('array').that.is.empty;
+    });
+
+    it('CT27 - Deve retornar 400 com limit acima do máximo', async () => {
+      const resposta = await request().get('/products').query(dados.paginacaoInvalida);
+      validarContrato(resposta, { ...contrato, status: 400 });
     });
   });
 

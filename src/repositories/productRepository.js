@@ -12,6 +12,11 @@ module.exports = {
     return db.products.map(toModel);
   },
 
+  findPage({ offset, limit }) {
+    logger.debug('Listando produtos paginados', { offset, limit, total: db.products.length });
+    return { items: db.products.slice(offset, offset + limit).map(toModel), total: db.products.length };
+  },
+
   findById(id) {
     logger.debug('Buscando produto por id', { id });
     return toModel(db.products.find((p) => p.id === id));
