@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=rect&color=0:0d1117,100:1a3a24&height=140&section=header&text=API%20de%20Compras&fontSize=46&fontColor=e6edf3&fontAlignY=45&desc=API%20REST%20com%20JWT%2C%20Testes%20Regressivos%2C%20Json%20Schema%20e%20de%20performance&descSize=16&descAlignY=72&descColor=9ece6a" alt="API de Compras" />
+<img src="https://capsule-render.vercel.app/api?type=rect&color=0:0d1117,100:1a3a24&height=140&section=header&text=API%20de%20Compras&fontSize=46&fontColor=e6edf3&fontAlignY=45&desc=API%20REST%20com%20JWT%2C%20Testes%20Regressivos%2C%20JSON%20Schema%20e%20de%20Performance&descSize=16&descAlignY=72&descColor=9ece6a" alt="API de Compras" />
 
 <br/>
 
